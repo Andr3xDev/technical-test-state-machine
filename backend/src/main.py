@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from mangum import Mangum
 
-from src.core.config import get_settings
 from src.controllers.router import router as api_router
+from src.core.config import get_settings
 
 settings = get_settings()
 
