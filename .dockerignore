@@ -1,0 +1,46 @@
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Node.js
+node_modules
+dist
+dist-ssr
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+.venv
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Poetry
+poetry.lock
+
+# Editor
+.vscode
+.idea
+.DS_Store
+
+# Coverage
+coverage/
+*.cover
+.pytest_cache/
+
+# AWS SAM
+.aws-sam/
+
+# Logs
+logs
+*.log
