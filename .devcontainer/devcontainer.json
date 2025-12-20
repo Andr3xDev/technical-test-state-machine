@@ -1,0 +1,23 @@
+{
+    "name": "Monorepo React + FastAPI",
+    "image": "mcr.microsoft.com/devcontainers/base:debian-12",
+    "features": {
+        // 1. Instala Python y habilita Poetry automáticamente
+        "ghcr.io/devcontainers/features/python:1": {
+            "version": "3.11",
+            "installTools": true,
+            "installPoetry": "true" // <--- ¡AQUÍ ESTÁ LA MAGIA!
+        },
+        // 2. Instala Node.js para el Frontend
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "lts",
+            "pnpm": "latest" // <--- Ya te instala pnpm
+        },
+        // 3. AWS CLI (lo necesitarás para desplegar)
+        "ghcr.io/devcontainers/features/aws-cli:1": {}
+    },
+
+    // Comandos automáticos al crear el contenedor
+    // Esto instala todo solo con abrir el VSCode
+    "postCreateCommand": "cd backend && poetry config virtualenvs.in-project true && poetry install && cd ../frontend && pnpm install"
+}

@@ -1,0 +1,74 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node.js
+node_modules
+.pnpm-store
+
+# Build outputs
+dist
+dist-ssr
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyd
+*.env
+*.venv
+.env
+.venv
+*.egg
+*.egg-info/
+dist/
+build/
+*.manifest
+*.spec
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# TypeScript
+*.tsbuildinfo
+
+# pnpm
+pnpm-lock.yaml
+
+# Coverage
+coverage/
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Test artifacts
+.tox/
+.nox/
+.cache/
+pytestdebug.log
+
+# AWS SAM
+.aws-sam/
+
+# Local development
+*.local
+*.envrc
+
+# Miscellaneous
+Thumbs.db
+Desktop.ini
