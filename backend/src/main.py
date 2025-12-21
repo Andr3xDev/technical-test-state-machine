@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from typing import Awaitable, Callable
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from mangum import Mangum
 
@@ -7,15 +8,14 @@ from src.core.config import get_settings
 
 settings = get_settings()
 
-# 1. Inicializar la App
+# Start app
 app = FastAPI(
     title=settings.APP_NAME,
     version="0.1",
-    description="API Serverless para gestión de órdenes con Máquina de Estados"
+    description="API State Machine for an Order System"
 )
 
-# 2. Configurar CORS (Vital para que el Frontend funcione)
-# En producción, cambia allow_origins=["*"] por tu dominio real
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -27,19 +27,21 @@ app.add_middleware(
 # 3. Incluir Rutas
 app.include_router(api_router, prefix="/api")
 
-# 4. Inyectar Logger en todas las peticiones (Middleware simple)
+# Logger to requests
 
 
 @app.middleware("http")
-async def log_requests(request, call_next):
+async def log_requests(
+    request: Request,
+    call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
     response = await call_next(request)
     return response
 
-# 5. El Handler para AWS Lambda
-# Mangum adapta los eventos de AWS a peticiones HTTP que FastAPI entiende
+# AWS Handler
 handler = Mangum(app)
 
-# Permitir ejecución local directa con: python src/main.py
+# Run app
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("src.main:app", host="0.0.0.0", port=8000, reload=True)
