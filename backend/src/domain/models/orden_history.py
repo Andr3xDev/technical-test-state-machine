@@ -1,0 +1,16 @@
+from datetime import UTC, datetime
+from typing import Any
+
+from backend.src.domain.enums.enums import OrderStatus, OrderTrigger
+from pydantic import BaseModel, Field
+
+
+class OrderHistoryEntry(BaseModel):
+    timestamp: str = Field(
+        default_factory=lambda: datetime.now(UTC).isoformat()
+    )
+    trigger: OrderTrigger
+    from_state: str
+    to_state: OrderStatus
+    metadata: dict[str, Any] = {}
+    actor: str | None = "system"
