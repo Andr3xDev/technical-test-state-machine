@@ -36,6 +36,9 @@ jobs:
 
       - name: Lint (Ruff)
         run: poetry run ruff check .
+
+      - name: spell validation (mypy)
+        run: poetry run mypy src/
         
       - name: Tests
         run: poetry run pytest
