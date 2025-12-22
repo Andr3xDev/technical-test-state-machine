@@ -6,6 +6,7 @@ from mangum import Mangum
 
 from src.controllers.router import router as api_router
 from src.core.config import get_settings
+from src.core.error_handler import register_exception_handlers
 
 settings = get_settings()
 
@@ -13,8 +14,11 @@ settings = get_settings()
 app = FastAPI(
     title=settings.APP_NAME,
     version="0.1",
-    description="API State Machine for an Order System"
+    description="API State Machine for an Order System",
 )
+
+# Register global exception handlers
+register_exception_handlers(app)
 
 # CORS configuration
 app.add_middleware(

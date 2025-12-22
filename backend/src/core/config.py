@@ -8,8 +8,16 @@ class Settings(BaseSettings):
     APP_NAME: str = "backend"
     DEBUG: bool = True  # True por defecto en dev
 
+    # AWS DynamoDB Configuration
     TABLE_NAME: str = "OrdersTable"
     AWS_REGION: str = "us-east-1"
+
+    # AWS Credentials
+    AWS_ACCESS_KEY_ID: str | None = None
+    AWS_SECRET_ACCESS_KEY: str | None = None
+
+    # DynamoDB Endpoint
+    DYNAMODB_ENDPOINT: str | None = None
 
     # Configuración para leer .env
     model_config = SettingsConfigDict(
