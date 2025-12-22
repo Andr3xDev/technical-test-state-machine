@@ -1,15 +1,4 @@
 services:
-  dynamodb-local:
-    image: amazon/dynamodb-local:latest
-    container_name: dynamodb-local
-    ports:
-      - "8001:8000"
-    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
-    volumes:
-      - dynamodb-data:/home/dynamodblocal/data
-    networks:
-      - app-network
-
   backend:
     build:
       context: ./backend
@@ -19,13 +8,11 @@ services:
       - "8000:8000"
     environment:
       - PYTHONUNBUFFERED=1
-      - AWS_DEFAULT_REGION=us-east-1
       - PYTHONPATH=/app
       - TABLE_NAME=OrdersTable
       - AWS_REGION=us-east-1
-      - AWS_ACCESS_KEY_ID=test
-      - AWS_SECRET_ACCESS_KEY=test
-      - DYNAMODB_ENDPOINT=http://dynamodb-local:8000
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
     volumes:
       - ./backend/src:/app/src
       - ./backend/.env:/app/.env
@@ -54,6 +41,3 @@ services:
 networks:
   app-network:
     driver: bridge
-
-volumes:
-  dynamodb-data:

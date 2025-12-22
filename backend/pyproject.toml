@@ -23,12 +23,12 @@ httpx = "^0.26.0"
 uvicorn = {extras = ["standard"], version = "^0.27.0"}
 
 [tool.ruff]
-line-length = 88
+line-length = 95
 target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ANN"] 
-#ignore = ["ANN101"]
+ignore = ["ANN101"]
 
 [tool.mypy]
 python_version = "3.12"

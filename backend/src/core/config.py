@@ -12,12 +12,9 @@ class Settings(BaseSettings):
     TABLE_NAME: str = "OrdersTable"
     AWS_REGION: str = "us-east-1"
 
-    # AWS Credentials
+    # AWS Credentials (should be configured via AWS CLI or environment)
     AWS_ACCESS_KEY_ID: str | None = None
     AWS_SECRET_ACCESS_KEY: str | None = None
-
-    # DynamoDB Endpoint
-    DYNAMODB_ENDPOINT: str | None = None
 
     # Configuración para leer .env
     model_config = SettingsConfigDict(
