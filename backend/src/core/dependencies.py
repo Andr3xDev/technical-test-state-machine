@@ -8,24 +8,25 @@ from typing import Annotated
 from fastapi import Depends
 
 from src.core.config import get_settings
-from src.repositories.dynamo_repository import DynamoDBRepository
+from src.repositories.dynamo_repository import DynamoDBOrderRepository
+from src.repositories.order_repository import IOrderRepository
 from src.services.order_service import OrderService
 
 
 @lru_cache
-def get_repository() -> DynamoDBRepository:
+def get_repository() -> IOrderRepository:
     """
-    Get or create DynamoDB repository instance
+    Get or create order repository instance
 
     Returns:
-        DynamoDBRepository: Singleton repository instance
+        IOrderRepository: Singleton repository instance
     """
     settings = get_settings()
-    return DynamoDBRepository(settings=settings)
+    return DynamoDBOrderRepository(settings=settings)
 
 
 def get_order_service(
-    repository: Annotated[DynamoDBRepository, Depends(get_repository)]
+    repository: Annotated[IOrderRepository, Depends(get_repository)]
 ) -> OrderService:
     """
     Get OrderService instance with injected dependencies

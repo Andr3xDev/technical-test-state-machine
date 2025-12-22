@@ -12,13 +12,13 @@ from src.domain import (
     OrderResponse,
     OrderStatus,
 )
-from src.repositories.dynamo_repository import DynamoDBRepository
+from src.repositories.order_repository import IOrderRepository
 
 
 class OrderService:
     """Service layer for order operations following single responsibility principle"""
 
-    def __init__(self, repository: DynamoDBRepository) -> None:
+    def __init__(self, repository: IOrderRepository) -> None:
         """
         Initialize the order service with repository dependency injection
 
@@ -58,7 +58,7 @@ class OrderService:
             )
 
             # Save to repository
-            created_order = self.repository.create_order(order)
+            created_order = self.repository.create(order)
 
             # Return response DTO using Pydantic model_validate
             return OrderResponse.model_validate(created_order)
@@ -78,7 +78,7 @@ class OrderService:
         Raises:
             OrderNotFoundError: If order not found (raised by repository)
         """
-        order = self.repository.get_order(order_id)
+        order = self.repository.get_by_id(order_id)
         return OrderResponse.model_validate(order)
 
     def get_all_orders(self, limit: int = 50) -> list[OrderResponse]:
@@ -94,7 +94,7 @@ class OrderService:
         Raises:
             RepositoryError: If retrieval fails
         """
-        result = self.repository.list_orders(limit=limit)
+        result = self.repository.list(limit=limit)
         orders = result.get("items", [])
 
         return [OrderResponse.model_validate(order) for order in orders]
