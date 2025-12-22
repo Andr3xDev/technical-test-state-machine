@@ -1,4 +1,4 @@
-from backend.src.domain.enums.enums import OrderStatus
+from backend.src.domain.enums import OrderStatus
 from backend.src.domain.models.orden_history import OrderHistoryEntry
 from pydantic import BaseModel, Field
 

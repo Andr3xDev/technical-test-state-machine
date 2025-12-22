@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from backend.src.domain.enums.enums import OrderStatus, OrderTrigger
+from backend.src.domain.enums import OrderStatus, OrderTrigger
 from pydantic import BaseModel, Field
 
 

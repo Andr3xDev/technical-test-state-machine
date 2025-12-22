@@ -1,6 +1,6 @@
 from typing import Any
 
-from backend.src.domain.enums.enums import OrderTrigger
+from backend.src.domain.enums import OrderTrigger
 from pydantic import BaseModel, Field
 
 
