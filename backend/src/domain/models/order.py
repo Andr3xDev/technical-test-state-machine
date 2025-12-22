@@ -1,3 +1,4 @@
+from decimal import Decimal
 from pydantic import BaseModel, Field
 
 from src.domain.enums import OrderStatus
@@ -29,7 +30,7 @@ class OrderModel(BaseModel):
         ...,
         description="Current state of the order flow."
     )
-    amount: float = Field(
+    amount: Decimal = Field(
         ...,
         gt=0,
         description="Total order value. NOTE: Standard float precision applies."

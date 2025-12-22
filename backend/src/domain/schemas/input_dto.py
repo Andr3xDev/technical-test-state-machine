@@ -1,5 +1,6 @@
 """Input DTOs for order operations."""
 
+from decimal import Decimal
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -15,7 +16,7 @@ class OrderCreate(BaseModel):
         min_length=1,
         description="List of product IDs in the order"
     )
-    amount: float = Field(
+    amount: Decimal = Field(
         ...,
         gt=0,
         description="Order total amount in USD"
