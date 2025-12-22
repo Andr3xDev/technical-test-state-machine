@@ -9,10 +9,11 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       - PYTHONPATH=/app
-      - TABLE_NAME=OrdersTable
+      - TABLE_NAME=${TABLE_NAME:-orders}
       - AWS_REGION=us-east-1
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}
     volumes:
       - ./backend/src:/app/src
       - ./backend/.env:/app/.env

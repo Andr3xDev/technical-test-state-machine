@@ -1,143 +1,118 @@
-"""
-DynamoDB Repository for Order Management
-Handles all database operations for orders using AWS DynamoDB
-"""
-from typing import TYPE_CHECKING, Any, Protocol
+"""DynamoDB implementation of Order Repository."""
+
+import logging
+from typing import TYPE_CHECKING, Any
 
 import boto3
 from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 from src.core.config import Settings
-from src.domain import (
-    OrderModel,
+from src.domain.exceptions.order_exceptions import (
     OrderNotFoundError,
     RepositoryError,
 )
+from src.domain.models.order import OrderModel
+from src.repositories.order_repository import IOrderRepository
 
 if TYPE_CHECKING:
-    from mypy_boto3_dynamodb.service_resource import DynamoDBServiceResource
+    from mypy_boto3_dynamodb.service_resource import Table
+
+logger = logging.getLogger(__name__)
 
 
-class OrderRepository(Protocol):
-    """Interface for order repository following dependency inversion principle"""
-
-    def create_order(self, order: OrderModel) -> OrderModel: ...
-
-    def get_order(self, order_id: str) -> OrderModel: ...
-
-    def list_orders(
-        self, limit: int = 50, last_evaluated_key: dict[str, Any] | None = None
-    ) -> dict[str, Any]: ...
-
-
-class DynamoDBRepository:
-    """Repository for managing orders in DynamoDB"""
+class DynamoDBOrderRepository(IOrderRepository):
+    """DynamoDB implementation of order persistence."""
 
     def __init__(self, settings: Settings) -> None:
-        """
-        Initialize DynamoDB client and table reference
+        self._settings = settings
+        self._table = self._get_table()
 
-        Args:
-            settings: Application settings (injected dependency)
-        """
-        self.settings = settings
-        self.dynamodb = self._create_dynamodb_resource()
-        self.table = self.dynamodb.Table(settings.TABLE_NAME)
-        self.table_name = settings.TABLE_NAME
+    def _get_table(self) -> "Table":
+        """Initialize DynamoDB table connection."""
+        try:
+            config: dict[str, Any] = {"region_name": self._settings.AWS_REGION}
 
-    def _create_dynamodb_resource(self) -> "DynamoDBServiceResource":
-        """Create and configure DynamoDB resource for AWS Cloud"""
-        dynamodb_config: dict[str, Any] = {
-            "region_name": self.settings.AWS_REGION,
-        }
+            if self._settings.AWS_ACCESS_KEY_ID:
+                config["aws_access_key_id"] = self._settings.AWS_ACCESS_KEY_ID
+            if self._settings.AWS_SECRET_ACCESS_KEY:
+                config["aws_secret_access_key"] = self._settings.AWS_SECRET_ACCESS_KEY
+            if self._settings.AWS_SESSION_TOKEN:
+                config["aws_session_token"] = self._settings.AWS_SESSION_TOKEN
 
-        return boto3.resource("dynamodb", **dynamodb_config)
+            dynamodb = boto3.resource("dynamodb", **config)
 
-    def create_order(self, order: OrderModel) -> OrderModel:
-        """
-        Create a new order in DynamoDB
+            if dynamodb is None:
+                raise RepositoryError(
+                    operation="init_dynamodb",
+                    reason="Failed to create DynamoDB resource",
+                )
 
-        Args:
-            order: OrderModel instance to create
+            table = dynamodb.Table(self._settings.TABLE_NAME)
+            table.load()  # Validate table exists
 
-        Returns:
-            OrderModel: Created order
+            return table
 
-        Raises:
-            RepositoryError: If DynamoDB operation fails
-        """
+        except ClientError as exc:
+            error_code = exc.response["Error"]["Code"]
+            raise RepositoryError(
+                operation="init_dynamodb",
+                reason=f"DynamoDB error: {error_code}",
+            ) from exc
+
+    def create(self, order: OrderModel) -> OrderModel:
         try:
             item = order.model_dump(by_alias=True)
-            self.table.put_item(Item=item)
+            self._table.put_item(Item=item)
             return order
-        except ClientError as e:
-            error_code = e.response["Error"]["Code"]
-            raise RepositoryError("create_order", error_code) from e
+        except ClientError as exc:
+            raise RepositoryError(
+                operation="create_order",
+                reason=exc.response["Error"]["Code"],
+            ) from exc
 
-    def get_order(self, order_id: str) -> OrderModel:
-        """
-        Retrieve an order by its ID
-
-        Args:
-            order_id: The order ID to retrieve
-
-        Returns:
-            OrderModel: The found order
-
-        Raises:
-            OrderNotFoundError: If order not found
-            RepositoryError: If DynamoDB operation fails
-        """
+    def get_by_id(self, order_id: str) -> OrderModel:
         try:
-            pk = f"ORDER#{order_id}"
-            response = self.table.get_item(Key={"pk": pk, "sk": "METADATA"})
+            response = self._table.get_item(
+                Key={"pk": f"ORDER#{order_id}", "sk": "METADATA"}
+            )
 
             if "Item" not in response:
                 raise OrderNotFoundError(order_id)
 
             return OrderModel(**response["Item"])
+
         except OrderNotFoundError:
             raise
-        except ClientError as e:
-            error_code = e.response["Error"]["Code"]
-            raise RepositoryError("get_order", error_code) from e
+        except ClientError as exc:
+            raise RepositoryError(
+                operation="get_order",
+                reason=exc.response["Error"]["Code"],
+            ) from exc
 
-    def list_orders(
+    def list(
         self, limit: int = 50, last_evaluated_key: dict[str, Any] | None = None
     ) -> dict[str, Any]:
-        """
-        List all orders with pagination
-
-        Args:
-            limit: Maximum number of orders to return
-            last_evaluated_key: Key to start from for pagination
-
-        Returns:
-            dict containing 'items' and optional 'last_evaluated_key'
-
-        Raises:
-            RepositoryError: If DynamoDB operation fails
-        """
         try:
-            scan_kwargs: dict[str, Any] = {
+            params: dict[str, Any] = {
                 "Limit": limit,
                 "FilterExpression": Key("sk").eq("METADATA"),
             }
 
             if last_evaluated_key:
-                scan_kwargs["ExclusiveStartKey"] = last_evaluated_key
+                params["ExclusiveStartKey"] = last_evaluated_key
 
-            response = self.table.scan(**scan_kwargs)
-
+            response = self._table.scan(**params)
             orders = [OrderModel(**item) for item in response.get("Items", [])]
 
             result: dict[str, Any] = {"items": orders}
-
             if "LastEvaluatedKey" in response:
                 result["last_evaluated_key"] = response["LastEvaluatedKey"]
 
             return result
-        except ClientError as e:
-            error_code = e.response["Error"]["Code"]
-            raise RepositoryError("list_orders", error_code) from e
+
+        except ClientError as exc:
+            raise RepositoryError(
+                operation="list_orders",
+                reason=exc.response["Error"]["Code"],
+            ) from exc
