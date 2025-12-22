@@ -1,11 +1,6 @@
-"""
-Domain module - Centralized exports for all domain entities
-Provides clean imports: from backend.src.domain import OrderModel, OrderStatus, etc.
-"""
-# Enums
-from src.domain.enums import OrderStatus, OrderTrigger
+"""Domain layer - Business entities, rules, and contracts."""
 
-# Exceptions
+from src.domain.enums import OrderStatus, OrderTrigger
 from src.domain.exceptions import (
     OrderCreationError,
     OrderException,
@@ -14,26 +9,17 @@ from src.domain.exceptions import (
     OrderValidationError,
     RepositoryError,
 )
-
-# Models
 from src.domain.models import OrderHistoryEntry, OrderModel
-
-# Schemas (DTOs)
 from src.domain.schemas import OrderCreate, OrderEvent, OrderResponse
 
 __all__ = [
-    # Enums
     "OrderStatus",
     "OrderTrigger",
-    # Models
     "OrderModel",
     "OrderHistoryEntry",
-    # Input DTOs
     "OrderCreate",
     "OrderEvent",
-    # Output DTOs
     "OrderResponse",
-    # Exceptions
     "OrderException",
     "OrderNotFoundError",
     "OrderCreationError",

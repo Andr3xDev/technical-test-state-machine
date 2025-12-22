@@ -1,4 +1,5 @@
-"""Domain exceptions module"""
+"""Custom domain exceptions."""
+
 from src.domain.exceptions.order_exceptions import (
     OrderCreationError,
     OrderException,

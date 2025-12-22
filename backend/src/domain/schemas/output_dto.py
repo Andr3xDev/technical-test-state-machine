@@ -1,6 +1,7 @@
 """Output DTOs for order API responses."""
 
 from decimal import Decimal
+
 from pydantic import BaseModel, Field
 
 from src.domain.enums import OrderStatus

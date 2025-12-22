@@ -4,9 +4,8 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from mangum import Mangum
 
-from src.controllers.router import router as api_router
-from src.core.config import get_settings
-from src.core.error_handler import register_exception_handlers
+from src.controllers import router as api_router
+from src.core import get_settings, register_exception_handlers
 
 settings = get_settings()
 
@@ -29,7 +28,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 3. Incluir Rutas
+# Include router
 app.include_router(api_router, prefix="/api")
 
 # Logger to requests

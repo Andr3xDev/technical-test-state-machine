@@ -8,9 +8,8 @@ from typing import Annotated
 from fastapi import Depends
 
 from src.core.config import get_settings
-from src.repositories.dynamo_repository import DynamoDBOrderRepository
-from src.repositories.order_repository import IOrderRepository
-from src.services.order_service import OrderService
+from src.repositories import DynamoDBOrderRepository, IOrderRepository
+from src.services import OrderService
 
 
 @lru_cache

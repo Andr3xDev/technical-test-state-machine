@@ -12,7 +12,7 @@ from src.domain import (
     OrderResponse,
     OrderStatus,
 )
-from src.repositories.order_repository import IOrderRepository
+from src.repositories import IOrderRepository
 
 
 class OrderService:

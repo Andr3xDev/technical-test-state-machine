@@ -46,7 +46,6 @@ def _build_error_response(
             "type": error_type,
         }
     }
-    # Remove None values for cleaner response
     content["error"] = {k: v for k,
                         v in content["error"].items() if v is not None}
 

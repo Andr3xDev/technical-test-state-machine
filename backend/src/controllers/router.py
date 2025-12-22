@@ -1,4 +1,3 @@
-# backend/src/api/router.py
 from fastapi import APIRouter
 
 from .order_controller import router as order_router
@@ -11,5 +10,5 @@ router.include_router(order_router)
 
 @router.get("/health")
 def health_check() -> dict[str, str]:
-    """Endpoint simple para verificar que la API responde"""
-    return {"status": "ok", "message": "Sainapsis Order System is running"}
+    """Endpoint to validate if the app is working"""
+    return {"status": "ok", "message": "Order System is running"}

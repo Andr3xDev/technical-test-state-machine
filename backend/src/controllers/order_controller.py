@@ -7,9 +7,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, status
 
-from src.core.dependencies import get_order_service
+from src.core import get_order_service
 from src.domain import OrderCreate, OrderResponse
-from src.services.order_service import OrderService
+from src.services import OrderService
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 

@@ -1,8 +1,6 @@
-"""Domain models module - Centralized exports"""
+"""Domain models and entities."""
+
 from src.domain.models.orden_history import OrderHistoryEntry
 from src.domain.models.order import OrderModel
 
-__all__ = [
-    "OrderModel",
-    "OrderHistoryEntry",
-]
+__all__ = ["OrderModel", "OrderHistoryEntry"]
