@@ -5,10 +5,11 @@ Clean implementation using dependency injection and global error handling
 """
 from typing import Annotated
 
-from backend.src.core.dependencies import get_order_service
-from backend.src.domain import OrderCreate, OrderResponse
-from backend.src.services.order_service import OrderService
 from fastapi import APIRouter, Depends, Path, Query, status
+
+from src.core.dependencies import get_order_service
+from src.domain import OrderCreate, OrderResponse
+from src.services.order_service import OrderService
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -84,4 +85,5 @@ def get_all_orders(
     Returns:
         list[OrderResponse]: List of orders
     """
-    return service.get_all_orders(limit=limit)
+    result: list[OrderResponse] = service.get_all_orders(limit=limit)
+    return result

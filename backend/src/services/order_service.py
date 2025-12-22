@@ -5,14 +5,14 @@ Business logic for order management
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from backend.src.domain import (
+from src.domain import (
     OrderCreate,
     OrderCreationError,
     OrderModel,
     OrderResponse,
     OrderStatus,
 )
-from backend.src.repositories.dynamo_repository import DynamoDBRepository
+from src.repositories.dynamo_repository import DynamoDBRepository
 
 
 class OrderService:

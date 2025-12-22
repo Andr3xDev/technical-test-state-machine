@@ -1,7 +1,7 @@
 # backend/src/api/router.py
 from fastapi import APIRouter
 
-from backend.src.controllers.order_controller import router as order_router
+from .order_controller import router as order_router
 
 router = APIRouter()
 
