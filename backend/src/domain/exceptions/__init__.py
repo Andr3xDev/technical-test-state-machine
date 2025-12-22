@@ -1,5 +1,5 @@
 """Domain exceptions module"""
-from backend.src.domain.exceptions.order_exceptions import (
+from src.domain.exceptions.order_exceptions import (
     OrderCreationError,
     OrderException,
     OrderNotFoundError,
