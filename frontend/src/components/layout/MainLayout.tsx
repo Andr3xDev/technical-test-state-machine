@@ -12,7 +12,7 @@ export const MainLayout: FC<MainLayoutProps> = ({
   children, 
   defaultView = 'kanban' 
 }) => {
-  const [viewMode, setViewMode] = useState<ViewMode>(defaultView);
+  // const [viewMode, setViewMode] = useState<ViewMode>(defaultView);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
