@@ -67,3 +67,19 @@ class IOrderRepository(ABC):
         Raises:
             RepositoryError: If list operation fails
         """
+
+    @abstractmethod
+    def update(self, order: OrderModel) -> OrderModel:
+        """
+        Update an existing order.
+
+        Args:
+            order: Order domain model with updated values
+
+        Returns:
+            OrderModel: The updated order
+
+        Raises:
+            OrderNotFoundError: If order doesn't exist
+            RepositoryError: If update operation fails
+        """

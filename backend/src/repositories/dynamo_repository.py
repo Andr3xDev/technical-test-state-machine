@@ -116,3 +116,22 @@ class DynamoDBOrderRepository(IOrderRepository):
                 operation="list_orders",
                 reason=exc.response["Error"]["Code"],
             ) from exc
+
+    def update(self, order: OrderModel) -> OrderModel:
+        """Update an existing order in DynamoDB."""
+        try:
+            # First verify the order exists
+            self.get_by_id(order.order_id)
+
+            # Update the order
+            item = order.model_dump(by_alias=True)
+            self._table.put_item(Item=item)
+            return order
+
+        except OrderNotFoundError:
+            raise
+        except ClientError as exc:
+            raise RepositoryError(
+                operation="update_order",
+                reason=exc.response["Error"]["Code"],
+            ) from exc

@@ -3,16 +3,24 @@ Order Service
 Business logic for order management
 """
 from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
 from src.domain import (
+    AvailableTransitionsResponse,
+    InvalidTriggerError,
     OrderCreate,
     OrderCreationError,
+    OrderHistoryEntry,
     OrderModel,
+    OrderNotFoundError,
     OrderResponse,
     OrderStatus,
+    OrderTrigger,
+    OrderUpdateError,
 )
 from src.repositories import IOrderRepository
+from src.utils import OrderStateMachine
 
 
 class OrderService:
@@ -98,3 +106,104 @@ class OrderService:
         orders = result.get("items", [])
 
         return [OrderResponse.model_validate(order) for order in orders]
+
+    def update_order_status(
+        self,
+        order_id: str,
+        trigger: OrderTrigger,
+        metadata: dict[str, Any] | None = None,
+        actor: str | None = None,
+    ) -> OrderResponse:
+        """
+        Update order status using state machine validation.
+
+        This method:
+        1. Retrieves the order
+        2. Validates the state transition using the state machine
+        3. Creates a history entry
+        4. Updates and persists the order
+
+        Args:
+            order_id: The order ID to update
+            trigger: The trigger event to apply
+            metadata: Optional metadata for the history entry
+            actor: Optional actor ID (user/system) performing the action
+
+        Returns:
+            OrderResponse: Updated order information
+
+        Raises:
+            OrderNotFoundError: If order not found
+            InvalidTriggerError: If trigger is not valid from current state
+            OrderUpdateError: If update operation fails
+        """
+        try:
+            # Get the current order
+            order = self.repository.get_by_id(order_id)
+
+            # Initialize state machine with current state
+            state_machine = OrderStateMachine(current_state=order.status)
+
+            # Validate the transition is possible
+            if not state_machine.can_transition(trigger):
+                raise InvalidTriggerError(
+                    trigger=trigger.value,
+                    current_state=order.status.value,
+                    order_id=order_id,
+                )
+
+            # Store previous state
+            previous_state = state_machine.get_current_state()
+
+            # Execute the transition
+            new_state = state_machine.transition(trigger)
+
+            # Create history entry
+            history_entry = OrderHistoryEntry(
+                trigger=trigger,
+                from_state=previous_state.value,
+                to_state=new_state,
+                metadata=metadata or {},
+                actor=actor or "system",
+            )
+
+            # Update order
+            order.status = new_state
+            order.updated_at = datetime.now(UTC).isoformat()
+            order.history.append(history_entry)
+
+            # Persist changes
+            updated_order = self.repository.update(order)
+
+            return OrderResponse.model_validate(updated_order)
+
+        except (InvalidTriggerError, OrderNotFoundError):
+            # Re-raise domain exceptions as-is
+            raise
+        except Exception as e:
+            raise OrderUpdateError(
+                order_id=order_id, reason=str(e)
+            ) from e
+
+    def get_available_transitions(self, order_id: str) -> AvailableTransitionsResponse:
+        """
+        Get available state transitions for an order.
+
+        Args:
+            order_id: The order ID to check
+
+        Returns:
+            AvailableTransitionsResponse: Current status and available triggers
+
+        Raises:
+            OrderNotFoundError: If order not found
+        """
+        order = self.repository.get_by_id(order_id)
+        state_machine = OrderStateMachine(current_state=order.status)
+        available_triggers = state_machine.get_available_transitions()
+
+        return AvailableTransitionsResponse(
+            order_id=order_id,
+            current_status=order.status,
+            available_triggers=available_triggers,
+        )
