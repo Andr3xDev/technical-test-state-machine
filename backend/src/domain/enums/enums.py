@@ -29,8 +29,9 @@ class OrderTrigger(str, Enum):
     RECEIVE_RETURN = "receive_return"             # Returning -> Returned
     PROCESS_REFUND = "process_refund"             # Returned -> Refunded
 
-    # Exeptions & hold
+    # Exceptions & hold
     VERIFICATION_SUCCESS = "verification_success"  # OnHold -> PendingPayment
     VERIFICATION_FAILED = "verification_failed"   # OnHold -> Cancelled
-    PAYMENT_FAILED = "payment_failed"             # Pending -> Cancelled
+    PAYMENT_FAILED = "payment_failed"             # PendingPayment -> Cancelled
+    DELIVERY_ISSUE = "delivery_issue"             # Shipped -> OnHold
     CANCEL_ORDER = "cancel_order"                 # * -> Cancelled

@@ -138,6 +138,27 @@ class OrderStateTransitionError(OrderException):
         self.order_id = order_id
 
 
+class InvalidTriggerError(OrderException):
+    """Raised when an invalid trigger is attempted from the current state."""
+
+    def __init__(
+        self, trigger: str, current_state: str, order_id: str
+    ) -> None:
+        super().__init__(
+            message=f"Trigger '{trigger}' is not valid from state '{current_state}'",
+            code="INVALID_TRIGGER",
+            status_code=400,
+            context={
+                "order_id": order_id,
+                "current_state": current_state,
+                "trigger": trigger,
+            },
+        )
+        self.trigger = trigger
+        self.current_state = current_state
+        self.order_id = order_id
+
+
 class OrderAlreadyExistsError(OrderException):
     """Raised when attempting to create an order that already exists."""
 

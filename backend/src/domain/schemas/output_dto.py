@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from src.domain.enums import OrderStatus
+from src.domain.enums import OrderStatus, OrderTrigger
 from src.domain.models import OrderHistoryEntry
 
 
@@ -25,3 +25,15 @@ class OrderResponse(BaseModel):
     class Config:
         """Pydantic model configuration."""
         from_attributes = True
+
+
+class AvailableTransitionsResponse(BaseModel):
+    """Response with available state transitions for an order."""
+
+    order_id: str = Field(..., description="Order identifier")
+    current_status: OrderStatus = Field(...,
+                                        description="Current order status")
+    available_triggers: list[OrderTrigger] = Field(
+        ...,
+        description="List of valid triggers from current state"
+    )
