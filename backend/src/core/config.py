@@ -4,14 +4,21 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # Variables de la App
-    APP_NAME: str = "backend"
-    DEBUG: bool = True  # True por defecto en dev
 
+    # App variables
+    APP_NAME: str = "backend"
+    DEBUG: bool = True  # only in local, change to prod
+
+    # AWS DynamoDB Configuration
     TABLE_NAME: str = "OrdersTable"
     AWS_REGION: str = "us-east-1"
 
-    # Configuración para leer .env
+    # AWS Credentials
+    AWS_ACCESS_KEY_ID: str | None = None
+    AWS_SECRET_ACCESS_KEY: str | None = None
+    AWS_SESSION_TOKEN: str | None = None
+
+    # Read .env
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
