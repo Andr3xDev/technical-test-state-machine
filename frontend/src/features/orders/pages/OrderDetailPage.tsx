@@ -1,6 +1,11 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useOrder } from '../hooks/useOrders';
-import { OrderDetailHeader } from '../components/OrderDetailHeader';
+import {
+  OrderDetailHeader,
+  StateMachineGraph,
+  OrderTimeline,
+  AvailableActions,
+} from '../components';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -39,8 +44,23 @@ export const OrderDetailPage = () => {
   }
 
   return (
-    <div className="container mx-auto p-5 mt-2">
-      <OrderDetailHeader orderId={order.order_id} status={order.status} onBack={handleBack} />
+    <div className="container mx-auto p-4 mt-2 max-w-7xl">
+      <OrderDetailHeader
+        orderId={order.order_id}
+        status={order.status}
+        amount={order.amount}
+        productCount={order.product_ids.length}
+        onBack={handleBack}
+      />
+
+      {/* Main content grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <StateMachineGraph currentState={order.status} />
+        <OrderTimeline history={order.history} />
+      </div>
+
+      {/* Available actions - full width */}
+      <AvailableActions currentState={order.status} availableTransitions={[]} />
     </div>
   );
 };
