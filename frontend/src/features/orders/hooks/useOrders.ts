@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { orderService } from '../services/orderService';
 import { QUERY_KEYS } from '@/lib/constants';
+import type { OrderFilters } from '../types';
 
 /**
- * Hook to fetch the list of orders
+ * Hook to fetch the list of orders with optional filters
  * Uses React Query for caching and state management
  */
-export const useOrders = () => {
+export const useOrders = (filters?: OrderFilters) => {
   return useQuery({
-    queryKey: [QUERY_KEYS.ORDERS],
-    queryFn: () => orderService.getOrders(),
+    queryKey: [QUERY_KEYS.ORDERS, filters],
+    queryFn: () => orderService.getOrders(filters),
   });
 };
 

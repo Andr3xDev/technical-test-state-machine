@@ -26,10 +26,18 @@ export interface Order {
 }
 
 /**
- * Filters for searching/filtering orders
+ * Sort order for date
+ */
+export type SortOrder = 'asc' | 'desc';
+
+/**
+ * Filters for searching & filtering orders
  */
 export interface OrderFilters {
-  search: string;
-  status: OrderState | 'all';
-  sortBy: 'newest' | 'oldest' | 'amount-high' | 'amount-low';
+  order_id_contains?: string;
+  status?: OrderState;
+  date_from?: string; // YYYY-MM-DD
+  date_to?: string; // YYYY-MM-DD
+  sort_by_date?: SortOrder;
+  limit?: number;
 }
