@@ -54,7 +54,7 @@ export const OrderDetailPage = () => {
       />
 
       {/* Main content grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-4 mb-4">
         <StateMachineGraph currentState={order.status} />
         <OrderTimeline history={order.history} />
       </div>
