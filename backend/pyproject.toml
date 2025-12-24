@@ -21,6 +21,7 @@ pytest = "^8.0.0"
 ruff = "^0.1.14"
 httpx = "^0.26.0"
 uvicorn = {extras = ["standard"], version = "^0.27.0"}
+pytest-cov = "^7.0.0"
 
 [tool.ruff]
 line-length = 95
@@ -36,6 +37,39 @@ strict = true
 ignore_missing_imports = true
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--tb=short",
+    "--disable-warnings",
+]
+
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "src/main.py",
+    "src/domain/*",
+    "src/repositories/*",
+    "src/core/*",
+    "src/**/__init__.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
 
 [build-system]
 requires = ["poetry-core"]
