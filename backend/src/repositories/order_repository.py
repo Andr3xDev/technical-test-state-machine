@@ -6,10 +6,8 @@ the Repository Pattern and Dependency Inversion Principle.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from src.domain.models.order import OrderModel
-from src.domain.schemas.filter_dto import OrderFilters
 
 
 class IOrderRepository(ABC):
@@ -51,21 +49,15 @@ class IOrderRepository(ABC):
         """
 
     @abstractmethod
-    def list(
-        self,
-        filters: OrderFilters | None = None,
-        last_evaluated_key: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
+    def list(self, limit: int = 100) -> list[OrderModel]:
         """
-        List orders with optional filtering and pagination support.
+        List all orders from the repository.
 
         Args:
-            filters: Optional filter criteria for querying orders
-            last_evaluated_key: Pagination cursor for next page
+            limit: Maximum number of orders to retrieve
 
         Returns:
-            Dictionary with 'items' (list of OrderModel) and optional
-            'last_evaluated_key' for pagination
+            List of OrderModel instances
 
         Raises:
             RepositoryError: If list operation fails

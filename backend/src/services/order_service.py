@@ -21,6 +21,7 @@ from src.domain import (
     OrderStatus,
     OrderTrigger,
     OrderUpdateError,
+    SortOrder,
 )
 from src.repositories import IOrderRepository
 from src.utils import OrderStateMachine
@@ -92,23 +93,81 @@ class OrderService:
         order = self.repository.get_by_id(order_id)
         return OrderResponse.model_validate(order)
 
-    def get_all_orders(self, filters: OrderFilters | None = None) -> list[OrderResponse]:
+    def get_all_orders(
+        self, filters: OrderFilters | None = None
+    ) -> list[OrderResponse]:
         """
         Get all orders with optional filtering and sorting.
 
         Args:
-            filters: Optional filter criteria (ID search, statuses, date range, sorting)
+            filters: Optional filter criteria (ID search, status, date range, sorting)
 
         Returns:
-            list[OrderResponse]: Filtered and sorted list of orders
-
-        Raises:
-            RepositoryError: If retrieval fails
+            list[OrderResponse]: Filtered and sorted orders
         """
-        result = self.repository.list(filters=filters)
-        orders = result.get("items", [])
+        # Use default filters if none provided
+        if filters is None:
+            filters = OrderFilters()
 
-        return [OrderResponse.model_validate(order) for order in orders]
+        # Retrieve all orders from repository
+        orders = self.repository.list(limit=filters.limit)
+
+        # Apply business logic filters
+        filtered_orders = self._apply_filters(orders, filters)
+
+        # Apply sorting
+        sorted_orders = self._apply_sorting(
+            filtered_orders, filters.sort_by_date)
+
+        return [OrderResponse.model_validate(order) for order in sorted_orders]
+
+    def _apply_filters(
+        self, orders: list[OrderModel], filters: OrderFilters
+    ) -> list[OrderModel]:
+        """Apply filter strategies to orders list."""
+        from zoneinfo import ZoneInfo
+
+        from src.core.config import get_settings
+        from src.services.filters import (
+            DateRangeFilter,
+            OrderFilterStrategy,
+            OrderIdFilter,
+            StatusFilter,
+        )
+
+        filtered = orders
+        strategies: list[OrderFilterStrategy] = []
+        settings = get_settings()
+        timezone = ZoneInfo(settings.TIMEZONE)
+
+        # Build filter strategies based on criteria
+        if filters.order_id_contains:
+            strategies.append(OrderIdFilter(filters.order_id_contains))
+
+        if filters.status:
+            strategies.append(StatusFilter(filters.status))
+
+        if filters.date_from or filters.date_to:
+            strategies.append(
+                DateRangeFilter(
+                    date_from=filters.get_date_from(),
+                    date_to=filters.get_date_to(),
+                    timezone=timezone,
+                )
+            )
+
+        # Apply all strategies sequentially
+        for strategy in strategies:
+            filtered = strategy.apply(filtered)
+
+        return filtered
+
+    def _apply_sorting(
+        self, orders: list[OrderModel], sort_order: SortOrder
+    ) -> list[OrderModel]:
+        """Sort orders by creation date."""
+        reverse = sort_order == SortOrder.DESC
+        return sorted(orders, key=lambda order: order.created_at, reverse=reverse)
 
     def update_order_status(
         self,

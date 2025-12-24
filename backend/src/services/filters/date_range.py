@@ -6,7 +6,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from src.domain.models.order import OrderModel
-from src.repositories.filters.base import OrderFilterStrategy
+from src.services.filters.base import OrderFilterStrategy
 
 
 class DateRangeFilter(OrderFilterStrategy):

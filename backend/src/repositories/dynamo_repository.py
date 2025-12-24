@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import builtins
 import logging
 from typing import TYPE_CHECKING, Any
-from zoneinfo import ZoneInfo
 
 import boto3
 from boto3.dynamodb.conditions import Key
@@ -17,13 +15,6 @@ from src.domain.exceptions.order_exceptions import (
     RepositoryError,
 )
 from src.domain.models.order import OrderModel
-from src.domain.schemas.filter_dto import OrderFilters, SortOrder
-from src.repositories.filters import (
-    DateRangeFilter,
-    OrderFilterStrategy,
-    OrderIdFilter,
-    StatusFilter,
-)
 from src.repositories.order_repository import IOrderRepository
 
 if TYPE_CHECKING:
@@ -38,7 +29,6 @@ class DynamoDBOrderRepository(IOrderRepository):
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._table = self._get_table()
-        self._timezone = ZoneInfo(settings.TIMEZONE)
 
     def _get_table(self) -> Table:
         """Initialize DynamoDB table connection."""
@@ -102,98 +92,28 @@ class DynamoDBOrderRepository(IOrderRepository):
                 reason=exc.response["Error"]["Code"],
             ) from exc
 
-    def list(
-        self,
-        filters: OrderFilters | None = None,
-        last_evaluated_key: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
+    def list(self, limit: int = 100) -> list[OrderModel]:
         """
-        List orders with optional filtering and pagination.
+        List all orders from DynamoDB.
 
-        Applies filters for order ID, statuses, date range, and sorting.
-        All filtering is done in-memory after scan due to DynamoDB limitations.
+        Args:
+            limit: Maximum number of items to retrieve
+
+        Returns:
+            List of OrderModel instances
         """
         try:
-            # Use default filters if none provided
-            if filters is None:
-                filters = OrderFilters()
-
-            # Build scan parameters
-            params: dict[str, Any] = {
-                "Limit": filters.limit,
-                "FilterExpression": Key("sk").eq("METADATA"),
-            }
-
-            if last_evaluated_key:
-                params["ExclusiveStartKey"] = last_evaluated_key
-
-            # Execute scan
-            response = self._table.scan(**params)
-            orders: builtins.list[OrderModel] = [
-                OrderModel(**item) for item in response.get("Items", [])
-            ]
-
-            # Apply filters in-memory
-            filtered_orders: builtins.list[OrderModel] = self._apply_filters(
-                orders, filters)
-
-            # Apply sorting
-            filtered_orders = self._apply_sorting(
-                filtered_orders, filters.sort_by_date
+            response = self._table.scan(
+                Limit=limit,
+                FilterExpression=Key("sk").eq("METADATA"),
             )
-
-            # Build result
-            result: dict[str, Any] = {"items": filtered_orders}
-            if "LastEvaluatedKey" in response:
-                result["last_evaluated_key"] = response["LastEvaluatedKey"]
-
-            return result
+            return [OrderModel(**item) for item in response.get("Items", [])]
 
         except ClientError as exc:
             raise RepositoryError(
                 operation="list_orders",
                 reason=exc.response["Error"]["Code"],
             ) from exc
-
-    def _apply_filters(
-        self, orders: builtins.list[OrderModel], filters: OrderFilters
-    ) -> builtins.list[OrderModel]:
-        """Apply filter criteria to orders list using Strategy Pattern."""
-        filtered_orders = orders
-        strategies: builtins.list[OrderFilterStrategy] = []
-
-        # Build filter strategies based on provided criteria
-        if filters.order_id_contains:
-            strategies.append(OrderIdFilter(filters.order_id_contains))
-
-        if filters.status:
-            strategies.append(StatusFilter(filters.status))
-
-        if filters.date_from or filters.date_to:
-            strategies.append(
-                DateRangeFilter(
-                    date_from=filters.get_date_from(),
-                    date_to=filters.get_date_to(),
-                    timezone=self._timezone,
-                )
-            )
-
-        # Apply all filter strategies sequentially
-        for strategy in strategies:
-            filtered_orders = strategy.apply(filtered_orders)
-
-        return filtered_orders
-
-    def _apply_sorting(
-        self, orders: builtins.list[OrderModel], sort_order: SortOrder
-    ) -> builtins.list[OrderModel]:
-        """Sort orders by creation date."""
-        reverse = sort_order == SortOrder.DESC
-        return sorted(
-            orders,
-            key=lambda order: order.created_at,
-            reverse=reverse,
-        )
 
     def update(self, order: OrderModel) -> OrderModel:
         """Update an existing order in DynamoDB."""

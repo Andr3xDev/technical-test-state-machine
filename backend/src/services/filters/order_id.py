@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from src.domain.models.order import OrderModel
-from src.repositories.filters.base import OrderFilterStrategy
+from src.services.filters.base import OrderFilterStrategy
 
 
 class OrderIdFilter(OrderFilterStrategy):
