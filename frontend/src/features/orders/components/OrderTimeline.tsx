@@ -21,17 +21,23 @@ export const OrderTimeline: FC<OrderTimelineProps> = ({ history }) => {
   return (
     <Card className="p-4 border">
       <h2 className="text-base font-semibold mb-4">Order History</h2>
-      <ScrollArea className="h-[200px] pr-3">
-        <div className="space-y-0">
-          {sortedHistory.map((entry, index) => (
-            <TimelineItem
-              key={`${entry.timestamp}-${entry.trigger}`}
-              entry={entry}
-              isLast={index === sortedHistory.length - 1}
-            />
-          ))}
+      {sortedHistory.length === 0 ? (
+        <div className="flex items-center justify-center h-[320px] text-gray-500">
+          <p className="text-sm">No history available - Order just created</p>
         </div>
-      </ScrollArea>
+      ) : (
+        <ScrollArea className="h-[320px] pr-3">
+          <div className="space-y-0">
+            {sortedHistory.map((entry, index) => (
+              <TimelineItem
+                key={`${entry.timestamp}-${entry.trigger}`}
+                entry={entry}
+                isLast={index === sortedHistory.length - 1}
+              />
+            ))}
+          </div>
+        </ScrollArea>
+      )}
     </Card>
   );
 };
