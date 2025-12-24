@@ -34,14 +34,14 @@ export const KanbanBoard = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
       {Object.entries(KANBAN_COLUMNS).map(([key, column]) => {
         const columnOrders = getOrdersByStates(column.states);
         
         return (
-          <div key={key} className="space-y-3">
+          <div key={key} className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-lg">{column.title}</h3>
+              <h3 className="font-semibold text-base">{column.title}</h3>
               <Badge variant="secondary">
                 {columnOrders.length}
               </Badge>
@@ -62,14 +62,14 @@ export const KanbanBoard = () => {
                     }
                   }}
                 >
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">{order.order_id}</CardTitle>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm">{order.order_id}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {order.product_ids.length} {order.product_ids.length === 1 ? 'product' : 'products'}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-2">
+                    <p className="text-xs text-muted-foreground mt-1.5">
                       ${parseFloat(order.amount).toFixed(2)}
                     </p>
                   </CardContent>
@@ -78,8 +78,8 @@ export const KanbanBoard = () => {
               
               {columnOrders.length === 0 && (
                 <Card className="border-dashed">
-                  <CardContent className="pt-6 pb-6">
-                    <p className="text-sm text-muted-foreground text-center">
+                  <CardContent className="pt-4 pb-4">
+                    <p className="text-xs text-muted-foreground text-center">
                       No orders
                     </p>
                   </CardContent>

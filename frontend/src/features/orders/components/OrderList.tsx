@@ -44,11 +44,12 @@ export const OrderList = ({ filters }: OrderListProps) => {
   return (
     <div className="border rounded-lg">
       {/* Table header */}
-      <div className="grid grid-cols-5 gap-4 p-4 bg-muted/50 font-medium text-sm">
+      <div className="grid grid-cols-[3fr_1fr_1.3fr_0.9fr_0.9fr_0.9fr] gap-3 p-3 bg-muted/50 font-medium text-xs">
         <div>Order ID</div>
         <div>Products</div>
         <div>Status</div>
         <div>Created</div>
+        <div>Updated</div>
         <div className="text-right">Amount</div>
       </div>
       
@@ -58,7 +59,7 @@ export const OrderList = ({ filters }: OrderListProps) => {
       {orders.map((order, index) => (
         <div key={order.order_id}>
           <div 
-            className="grid grid-cols-5 gap-4 p-4 hover:bg-muted/50 cursor-pointer transition-colors"
+            className="grid grid-cols-[3fr_1fr_1.3fr_0.9fr_0.9fr_0.9fr] gap-3 p-3 hover:bg-muted/50 cursor-pointer transition-colors"
             onClick={() => handleOrderClick(order.order_id)}
             role="button"
             tabIndex={0}
@@ -69,19 +70,22 @@ export const OrderList = ({ filters }: OrderListProps) => {
               }
             }}
           >
-            <div className="font-medium">{order.order_id}</div>
-            <div className="text-muted-foreground">
+            <div className="font-medium text-sm">{order.order_id}</div>
+            <div className="text-muted-foreground text-sm">
               {order.product_ids.length} {order.product_ids.length === 1 ? 'product' : 'products'}
             </div>
             <div>
-              <Badge variant={STATE_BADGE_VARIANT[order.status]}>
+              <Badge variant={STATE_BADGE_VARIANT[order.status]} className="text-xs px-2 py-0.5">
                 {STATE_LABELS[order.status]}
               </Badge>
             </div>
-            <div className="text-muted-foreground text-sm">
+            <div className="text-muted-foreground text-xs">
               {new Date(order.created_at).toLocaleDateString('en-US')}
             </div>
-            <div className="text-right font-medium">
+            <div className="text-muted-foreground text-xs">
+              {new Date(order.updated_at).toLocaleDateString('en-US')}
+            </div>
+            <div className="text-right font-medium text-sm">
               ${parseFloat(order.amount).toFixed(2)}
             </div>
           </div>

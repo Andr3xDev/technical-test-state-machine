@@ -55,18 +55,18 @@ export const FilterBar = ({ onApplyFilters }: FilterBarProps) => {
   };
 
   return (
-    <div className="border rounded-lg p-4 space-y-4 bg-card">
+    <div className="border rounded-lg p-3 space-y-3.5 bg-card">
       <div className="flex items-center gap-2 text-sm font-medium">
-        <Filter className="h-4 w-4" />
+        <Filter className="h-3.5 w-3.5" />
         <span>Filters</span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 items-end">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3 items-end pt-0.5">
         {/* Order ID Search */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-sm font-medium">Order ID</label>
+        <div className="flex flex-col gap-1.5 w-full">
+          <label className="text-xs font-medium">Order ID</label>
           <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               placeholder="Search by ID..."
               className="pl-9 w-full"
@@ -82,8 +82,8 @@ export const FilterBar = ({ onApplyFilters }: FilterBarProps) => {
         </div>
 
         {/* Status Select */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-sm font-medium">Status</label>
+        <div className="flex flex-col gap-1.5 w-full">
+          <label className="text-xs font-medium">Status</label>
           <Select value={selectedStatus} onValueChange={(value) => setSelectedStatus(value as OrderState | 'all')}>
             <SelectTrigger className="w-full">
               <SelectValue placeholder="All statuses" />
@@ -100,10 +100,10 @@ export const FilterBar = ({ onApplyFilters }: FilterBarProps) => {
         </div>
 
         {/* Date From */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-sm font-medium">From Date</label>
+        <div className="flex flex-col gap-1.5 w-full">
+          <label className="text-xs font-medium">From Date</label>
           <div className="relative w-full">
-            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <Input
               type="date"
               className="pl-9 w-full"
@@ -114,10 +114,10 @@ export const FilterBar = ({ onApplyFilters }: FilterBarProps) => {
         </div>
 
         {/* Date To */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-sm font-medium">To Date</label>
+        <div className="flex flex-col gap-1.5 w-full">
+          <label className="text-xs font-medium">To Date</label>
           <div className="relative w-full">
-            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <Input
               type="date"
               className="pl-9 w-full"
@@ -128,8 +128,8 @@ export const FilterBar = ({ onApplyFilters }: FilterBarProps) => {
         </div>
 
         {/* Sort Order */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-sm font-medium">Sort by Date</label>
+        <div className="flex flex-col gap-1.5 w-full">
+          <label className="text-xs font-medium">Sort by Date</label>
           <Select value={sortOrder} onValueChange={(value) => setSortOrder(value as SortOrder)}>
             <SelectTrigger className="w-full">
               <SelectValue />
@@ -143,7 +143,7 @@ export const FilterBar = ({ onApplyFilters }: FilterBarProps) => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-2 justify-end mt-5">
+      <div className="flex gap-2 justify-end mt-3.5 pt-0.5">
         {hasActiveFilters && (
           <Button variant="outline" onClick={clearFilters}>
             Clear Filters
