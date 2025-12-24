@@ -1,6 +1,12 @@
 import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { ArrowLeft, Package } from 'lucide-react';
 import { STATE_BADGE_VARIANT } from '../utils/stateConfig';
 
@@ -9,6 +15,7 @@ interface OrderDetailHeaderProps {
   status: string;
   amount: string;
   productCount: number;
+  productIds: string[];
   onBack: () => void;
 }
 
@@ -21,6 +28,7 @@ export const OrderDetailHeader: FC<OrderDetailHeaderProps> = ({
   status,
   amount,
   productCount,
+  productIds,
   onBack,
 }) => {
   const formattedAmount = new Intl.NumberFormat('en-US', {
@@ -51,12 +59,28 @@ export const OrderDetailHeader: FC<OrderDetailHeaderProps> = ({
               <span>{formattedAmount}</span>
             </div>
             <span className="text-gray-300">•</span>
-            <div className="flex items-center gap-1.5">
-              <Package className="h-3.5 w-3.5" />
-              <span>
-                {productCount} {productCount === 1 ? 'product' : 'products'}
-              </span>
-            </div>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="flex items-center gap-1.5 cursor-pointer hover:text-blue-600 transition-colors">
+                    <Package className="h-3.5 w-3.5" />
+                    <span>
+                      {productCount} {productCount === 1 ? 'product' : 'products'}
+                    </span>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-xs">
+                  <div className="text-xs">
+                    <p className="font-semibold mb-1.5">Product IDs:</p>
+                    <ul className="space-y-0.5">
+                      {productIds.map((id, index) => (
+                        <li key={index} className="font-mono">• {id}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             <span className="text-gray-300">•</span>
             <div className="flex items-center gap-2">
               <span className="text-gray-500">Status:</span>

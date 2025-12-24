@@ -48,6 +48,7 @@ export const OrderDetailPage = () => {
     <div className="container mx-auto p-4 mt-2 max-w-7xl">
       <OrderDetailHeader
         orderId={order.order_id}
+        productIds={order.product_ids}
         status={order.status}
         amount={order.amount}
         productCount={order.product_ids.length}
