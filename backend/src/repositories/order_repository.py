@@ -9,6 +9,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from src.domain.models.order import OrderModel
+from src.domain.schemas.filter_dto import OrderFilters
 
 
 class IOrderRepository(ABC):
@@ -51,13 +52,15 @@ class IOrderRepository(ABC):
 
     @abstractmethod
     def list(
-        self, limit: int = 50, last_evaluated_key: dict[str, Any] | None = None
+        self,
+        filters: OrderFilters | None = None,
+        last_evaluated_key: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """
-        List orders with pagination support.
+        List orders with optional filtering and pagination support.
 
         Args:
-            limit: Maximum number of orders to return
+            filters: Optional filter criteria for querying orders
             last_evaluated_key: Pagination cursor for next page
 
         Returns:
