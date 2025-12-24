@@ -30,6 +30,10 @@ class OrderEvent(BaseModel):
         ...,
         description="Event that triggers the state transition"
     )
+    actor: str | None = Field(
+        default="system",
+        description="User or system that executed the action"
+    )
     metadata: dict[str, Any] = Field(
         default_factory=dict,
         description="Additional event context information"

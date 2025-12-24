@@ -41,3 +41,12 @@ export interface OrderFilters {
   sort_by_date?: SortOrder;
   limit?: number;
 }
+
+/**
+ * Available transitions for an order
+ */
+export interface AvailableTransitions {
+  order_id: string;
+  current_status: OrderState;
+  available_triggers: string[];
+}

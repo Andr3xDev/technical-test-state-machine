@@ -1,11 +1,13 @@
 import { apiClient } from '@/lib/axios';
-import type { Order, OrderFilters } from '../types';
+import type { Order, OrderFilters, AvailableTransitions } from '../types';
 
 /**
  * Request body for updating order status
  */
 export interface UpdateOrderStatusRequest {
-  trigger: string;
+  event_type: string;
+  actor?: string;
+  metadata?: Record<string, unknown>;
 }
 
 /**
@@ -52,6 +54,16 @@ export const orderService = {
    */
   getOrderById: async (id: string): Promise<Order> => {
     const { data } = await apiClient.get<Order>(`/orders/${id}`);
+    return data;
+  },
+
+  /**
+   * Get available transitions for an order
+   */
+  getAvailableTransitions: async (id: string): Promise<AvailableTransitions> => {
+    const { data } = await apiClient.get<AvailableTransitions>(
+      `/orders/${id}/available-transitions`
+    );
     return data;
   },
 
