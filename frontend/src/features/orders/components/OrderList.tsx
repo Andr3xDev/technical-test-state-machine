@@ -3,10 +3,15 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useOrders } from '../hooks/useOrders';
 import { STATE_BADGE_VARIANT, STATE_LABELS } from '../utils/stateConfig';
+import type { OrderFilters } from '../types';
 
-export const OrderList = () => {
+interface OrderListProps {
+  filters?: OrderFilters;
+}
+
+export const OrderList = ({ filters }: OrderListProps) => {
   const navigate = useNavigate();
-  const { data: orders, isLoading, error } = useOrders();
+  const { data: orders, isLoading, error } = useOrders(filters);
 
   const handleOrderClick = (orderId: string) => {
     navigate(`/orders/${orderId}`);
