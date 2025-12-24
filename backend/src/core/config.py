@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     APP_NAME: str = "backend"
     DEBUG: bool = True  # only in local, change to prod
 
+    # Application timezone
+    TIMEZONE: str = "America/Bogota"
+
     # AWS DynamoDB Configuration
     TABLE_NAME: str = "OrdersTable"
     AWS_REGION: str = "us-east-1"
