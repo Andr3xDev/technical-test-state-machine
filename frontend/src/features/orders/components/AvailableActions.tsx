@@ -19,7 +19,6 @@ interface AvailableActionsProps {
  */
 export const AvailableActions: FC<AvailableActionsProps> = ({
   orderId,
-  currentState,
   availableTransitions,
 }) => {
   const [actor, setActor] = useState('');
