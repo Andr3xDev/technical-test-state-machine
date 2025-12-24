@@ -1,1 +1,4 @@
-export { FilterBar } from './FilterBar';\nexport { KanbanBoard } from './KanbanBoard';\nexport { OrderList } from './OrderList';
+export { FilterBar } from './FilterBar';
+export { KanbanBoard } from './KanbanBoard';
+export { OrderList } from './OrderList';
+

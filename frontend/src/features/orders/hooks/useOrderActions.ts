@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { orderService } from '../services/orderService';
+import { QUERY_KEYS } from '@/lib/constants';
 
 /**
  * Hook for order actions (update, delete)
@@ -14,11 +15,11 @@ export const useOrderActions = () => {
     mutationFn: ({ id, trigger }: { id: string; trigger: string }) =>
       orderService.updateOrderStatus(id, { trigger }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ORDERS] });
     },
   });
 
   return {
-    updateStatus
+    updateStatus,
   };
 };

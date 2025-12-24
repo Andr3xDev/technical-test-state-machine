@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { orderService } from '../services/orderService';
+import { QUERY_KEYS } from '@/lib/constants';
 
 /**
  * Hook to fetch the list of orders
@@ -7,7 +8,7 @@ import { orderService } from '../services/orderService';
  */
 export const useOrders = () => {
   return useQuery({
-    queryKey: ['orders'],
+    queryKey: [QUERY_KEYS.ORDERS],
     queryFn: () => orderService.getOrders(),
   });
 };
@@ -17,7 +18,7 @@ export const useOrders = () => {
  */
 export const useOrder = (id: string) => {
   return useQuery({
-    queryKey: ['order', id],
+    queryKey: [QUERY_KEYS.ORDER, id],
     queryFn: () => orderService.getOrderById(id),
     enabled: !!id,
   });
