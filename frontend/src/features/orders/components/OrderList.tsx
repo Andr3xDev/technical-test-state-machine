@@ -1,0 +1,71 @@
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { useOrders } from '../hooks/useOrders';
+import { STATE_BADGE_VARIANT, STATE_LABELS } from '../utils/stateConfig';
+
+export const OrderList = () => {
+  const { data: orders, isLoading, error } = useOrders();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12 text-muted-foreground">
+        Loading orders...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center py-12 text-destructive">
+        Error loading orders
+      </div>
+    );
+  }
+
+  if (!orders || orders.length === 0) {
+    return (
+      <div className="flex items-center justify-center py-12 text-muted-foreground">
+        No orders found
+      </div>
+    );
+  }
+
+  return (
+    <div className="border rounded-lg">
+      {/* Table header */}
+      <div className="grid grid-cols-5 gap-4 p-4 bg-muted/50 font-medium text-sm">
+        <div>Order ID</div>
+        <div>Products</div>
+        <div>Status</div>
+        <div>Created</div>
+        <div className="text-right">Amount</div>
+      </div>
+      
+      <Separator />
+
+      {/* Table rows */}
+      {orders.map((order, index) => (
+        <div key={order.order_id}>
+          <div className="grid grid-cols-5 gap-4 p-4 hover:bg-muted/50 cursor-pointer transition-colors">
+            <div className="font-medium">{order.order_id}</div>
+            <div className="text-muted-foreground">
+              {order.product_ids.length} {order.product_ids.length === 1 ? 'product' : 'products'}
+            </div>
+            <div>
+              <Badge variant={STATE_BADGE_VARIANT[order.status]}>
+                {STATE_LABELS[order.status]}
+              </Badge>
+            </div>
+            <div className="text-muted-foreground text-sm">
+              {new Date(order.created_at).toLocaleDateString('en-US')}
+            </div>
+            <div className="text-right font-medium">
+              ${parseFloat(order.amount).toFixed(2)}
+            </div>
+          </div>
+          {index < orders.length - 1 && <Separator />}
+        </div>
+      ))}
+    </div>
+  );
+};
