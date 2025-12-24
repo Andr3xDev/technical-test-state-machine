@@ -1,10 +1,16 @@
+import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useOrders } from '../hooks/useOrders';
 import { STATE_BADGE_VARIANT, STATE_LABELS } from '../utils/stateConfig';
 
 export const OrderList = () => {
+  const navigate = useNavigate();
   const { data: orders, isLoading, error } = useOrders();
+
+  const handleOrderClick = (orderId: string) => {
+    navigate(`/orders/${orderId}`);
+  };
 
   if (isLoading) {
     return (
@@ -46,7 +52,18 @@ export const OrderList = () => {
       {/* Table rows */}
       {orders.map((order, index) => (
         <div key={order.order_id}>
-          <div className="grid grid-cols-5 gap-4 p-4 hover:bg-muted/50 cursor-pointer transition-colors">
+          <div 
+            className="grid grid-cols-5 gap-4 p-4 hover:bg-muted/50 cursor-pointer transition-colors"
+            onClick={() => handleOrderClick(order.order_id)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleOrderClick(order.order_id);
+              }
+            }}
+          >
             <div className="font-medium">{order.order_id}</div>
             <div className="text-muted-foreground">
               {order.product_ids.length} {order.product_ids.length === 1 ? 'product' : 'products'}

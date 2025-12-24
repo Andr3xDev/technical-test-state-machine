@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import App from '../App';
 import { OrdersListPage } from '@/features/orders/pages/OrdersListPage';
+import { OrderDetailPage } from '@/features/orders/pages/OrderDetailPage';
 
 /**
  * Application router configuration
@@ -18,6 +19,10 @@ export const router = createBrowserRouter([
       {
         path: 'orders',
         element: <OrdersListPage />,
+      },
+      {
+        path: 'orders/:orderId',
+        element: <OrderDetailPage />,
       },
     ],
   },

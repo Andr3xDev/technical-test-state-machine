@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useOrders } from '../hooks/useOrders';
@@ -5,7 +6,12 @@ import { KANBAN_COLUMNS } from '../utils/stateConfig';
 import type { OrderState } from '../types';
 
 export const KanbanBoard = () => {
+  const navigate = useNavigate();
   const { data: orders, isLoading, error } = useOrders();
+
+  const handleOrderClick = (orderId: string) => {
+    navigate(`/orders/${orderId}`);
+  };
 
   const getOrdersByStates = (states: OrderState[]) => {
     return orders?.filter(order => states.includes(order.status)) || [];
@@ -46,6 +52,15 @@ export const KanbanBoard = () => {
                 <Card 
                   key={order.order_id}
                   className="cursor-pointer hover:shadow-md transition-shadow"
+                  onClick={() => handleOrderClick(order.order_id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleOrderClick(order.order_id);
+                    }
+                  }}
                 >
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base">{order.order_id}</CardTitle>
