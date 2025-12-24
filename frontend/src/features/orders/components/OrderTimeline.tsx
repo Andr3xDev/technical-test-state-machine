@@ -1,14 +1,11 @@
 import type { FC } from 'react';
 import { Card } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { TimelineItem } from './TimelineItem';
+import type { OrderHistoryEntry } from '../types';
 
 interface OrderTimelineProps {
-  history: Array<{
-    timestamp: string;
-    from_state: string;
-    to_state: string;
-    trigger: string;
-    actor: string;
-  }>;
+  history: OrderHistoryEntry[];
 }
 
 /**
@@ -16,12 +13,25 @@ interface OrderTimelineProps {
  * Displays the chronological history of order state changes
  */
 export const OrderTimeline: FC<OrderTimelineProps> = ({ history }) => {
+  // Sort history by timestamp descending (most recent first)
+  const sortedHistory = [...history].sort(
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+  );
+
   return (
-    <Card className="p-6 bg-green-50 border-green-200">
-      <h2 className="text-lg font-semibold mb-4">Order Timeline</h2>
-      <div className="flex items-center justify-center h-64 text-gray-500">
-        <p>Order history events ({history.length} events)</p>
-      </div>
+    <Card className="p-4 border">
+      <h2 className="text-base font-semibold mb-4">Order History</h2>
+      <ScrollArea className="h-[200px] pr-3">
+        <div className="space-y-0">
+          {sortedHistory.map((entry, index) => (
+            <TimelineItem
+              key={`${entry.timestamp}-${entry.trigger}`}
+              entry={entry}
+              isLast={index === sortedHistory.length - 1}
+            />
+          ))}
+        </div>
+      </ScrollArea>
     </Card>
   );
 };
