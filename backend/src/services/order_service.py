@@ -2,6 +2,8 @@
 Order Service
 Business logic for order management
 """
+from __future__ import annotations
+
 from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
@@ -11,6 +13,7 @@ from src.domain import (
     InvalidTriggerError,
     OrderCreate,
     OrderCreationError,
+    OrderFilters,
     OrderHistoryEntry,
     OrderModel,
     OrderNotFoundError,
@@ -89,20 +92,20 @@ class OrderService:
         order = self.repository.get_by_id(order_id)
         return OrderResponse.model_validate(order)
 
-    def get_all_orders(self, limit: int = 50) -> list[OrderResponse]:
+    def get_all_orders(self, filters: OrderFilters | None = None) -> list[OrderResponse]:
         """
-        Get all orders with pagination
+        Get all orders with optional filtering and sorting.
 
         Args:
-            limit: Maximum number of orders to return (default: 50)
+            filters: Optional filter criteria (ID search, statuses, date range, sorting)
 
         Returns:
-            list[OrderResponse]: List of orders
+            list[OrderResponse]: Filtered and sorted list of orders
 
         Raises:
             RepositoryError: If retrieval fails
         """
-        result = self.repository.list(limit=limit)
+        result = self.repository.list(filters=filters)
         orders = result.get("items", [])
 
         return [OrderResponse.model_validate(order) for order in orders]
