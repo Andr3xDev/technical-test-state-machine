@@ -21,7 +21,7 @@ export const TimelineItem: FC<TimelineItemProps> = ({ entry, isLast }) => {
 
   const triggerLabel = TRIGGER_LABELS[entry.trigger] || entry.trigger;
   
-  // Format metadata for display
+  // Format metadata for display (ignore available_states as it's used only for graph)
   const formatMetadata = (metadata?: Record<string, unknown>): string | null => {
     if (!metadata || Object.keys(metadata).length === 0) return null;
     const entries: string[] = [];
@@ -29,7 +29,7 @@ export const TimelineItem: FC<TimelineItemProps> = ({ entry, isLast }) => {
     if (metadata.amount) entries.push(`Amount: $${metadata.amount}`);
     if (metadata.error) entries.push(`Error: ${metadata.error}`);
     Object.entries(metadata).forEach(([key, value]) => {
-      if (!['reason', 'amount', 'error'].includes(key)) {
+      if (!['reason', 'amount', 'error', 'available_states'].includes(key)) {
         entries.push(`${key}: ${value}`);
       }
     });
