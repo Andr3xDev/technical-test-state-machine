@@ -12,8 +12,8 @@ export const useOrderActions = () => {
    * Mutation to update order status by applying a trigger
    */
   const updateStatus = useMutation({
-    mutationFn: ({ id, trigger }: { id: string; trigger: string }) =>
-      orderService.updateOrderStatus(id, { trigger }),
+    mutationFn: ({ id, event_type }: { id: string; event_type: string }) =>
+      orderService.updateOrderStatus(id, { event_type }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.ORDERS] });
     },
