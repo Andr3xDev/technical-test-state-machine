@@ -3,7 +3,7 @@ import axios from 'axios';
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: `${API_BASE_URL}/api`,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -21,6 +21,10 @@ apiClient.interceptors.response.use(
     
     if (error.response?.status === 404) {
       console.error('Resource not found:', error.config?.url);
+    }
+
+    if (error.code === 'ERR_NETWORK') {
+      console.error('Network error: Unable to connect to backend at', API_BASE_URL);
     }
     
     return Promise.reject(error);
