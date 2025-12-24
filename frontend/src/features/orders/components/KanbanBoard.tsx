@@ -68,40 +68,40 @@ export const KanbanBoard = ({ filters }: KanbanBoardProps) => {
             </div>
             
             <div className="space-y-2">
-              {columnOrders.map(order => (
-                <Card 
-                  key={order.order_id}
-                  className="cursor-pointer hover:shadow-md transition-shadow border-l-4"
-                  style={{
-                    borderLeftColor: STATE_BADGE_VARIANT[order.status as keyof typeof STATE_BADGE_VARIANT] === 'default' 
-                      ? '#3b82f6' 
-                      : STATE_BADGE_VARIANT[order.status as keyof typeof STATE_BADGE_VARIANT] === 'success'
-                      ? '#22c55e'
-                      : STATE_BADGE_VARIANT[order.status as keyof typeof STATE_BADGE_VARIANT] === 'destructive'
-                      ? '#ef4444'
-                      : '#eab308'
-                  }}
-                  onClick={() => handleOrderClick(order.order_id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleOrderClick(order.order_id);
-                    }
-                  }}
-                >
-                  <CardHeader className="pb-0.5 pt-1 px-2">
-                    <CardTitle className="text-xs font-semibold text-gray-900 truncate mb-0.5">
-                      {order.order_id}
-                    </CardTitle>
-                    <Badge 
-                      variant={STATE_BADGE_VARIANT[order.status as keyof typeof STATE_BADGE_VARIANT]}
-                      className="text-xs w-fit py-0 h-4 px-1.5"
-                    >
-                      {order.status}
-                    </Badge>
-                  </CardHeader>
+              {columnOrders.map(order => {
+                const badgeVariant = STATE_BADGE_VARIANT[order.status as keyof typeof STATE_BADGE_VARIANT];
+                const borderColor = 
+                  badgeVariant === 'secondary' ? '#3b82f6'
+                  : badgeVariant === 'destructive' ? '#ef4444'
+                  : badgeVariant === 'outline' ? '#eab308'
+                  : '#d1d5db'; // fallback color
+
+                return (
+                  <Card 
+                    key={order.order_id}
+                    className="cursor-pointer hover:shadow-md transition-shadow border-l-4"
+                    style={{ borderLeftColor: borderColor }}
+                    onClick={() => handleOrderClick(order.order_id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleOrderClick(order.order_id);
+                      }
+                    }}
+                  >
+                    <CardHeader className="pb-0.5 pt-1 px-2">
+                      <CardTitle className="text-xs font-semibold text-gray-900 truncate mb-0.5">
+                        {order.order_id}
+                      </CardTitle>
+                      <Badge 
+                        variant={badgeVariant}
+                        className="text-xs w-fit py-0 h-4 px-1.5"
+                      >
+                        {order.status}
+                      </Badge>
+                    </CardHeader>
                   <CardContent className="pb-1 px-2 pt-0">
                     <div className="space-y-0.5">
                       {/* Amount & Products in same line */}
@@ -136,7 +136,8 @@ export const KanbanBoard = ({ filters }: KanbanBoardProps) => {
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+              );
+              })}
               
               {columnOrders.length === 0 && (
                 <Card className="border-dashed">
