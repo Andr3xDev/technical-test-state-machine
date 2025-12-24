@@ -16,7 +16,9 @@ from src.domain.schemas import (
     AvailableTransitionsResponse,
     OrderCreate,
     OrderEvent,
+    OrderFilters,
     OrderResponse,
+    SortOrder,
 )
 
 __all__ = [
@@ -27,6 +29,8 @@ __all__ = [
     "OrderCreate",
     "OrderEvent",
     "OrderResponse",
+    "OrderFilters",
+    "SortOrder",
     "AvailableTransitionsResponse",
     "OrderException",
     "OrderNotFoundError",

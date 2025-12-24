@@ -3,15 +3,18 @@ Order Controller
 REST API endpoints for order management
 Clean implementation using dependency injection and global error handling
 """
+from __future__ import annotations
+
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, Path, Query, status
+from fastapi import APIRouter, Body, Depends, Path, status
 
 from src.core import get_order_service
 from src.domain import (
     AvailableTransitionsResponse,
     OrderCreate,
     OrderEvent,
+    OrderFilters,
     OrderResponse,
 )
 from src.services import OrderService
@@ -71,27 +74,24 @@ def get_order(
     "",
     response_model=list[OrderResponse],
     status_code=status.HTTP_200_OK,
-    summary="Get all orders",
-    description="Retrieves a list of all orders with optional pagination",
+    summary="Get orders with filters",
+    description="Retrieve orders with optional ID search, status, date range, and sorting",
 )
 def get_all_orders(
+    filters: Annotated[OrderFilters, Depends()],
     service: Annotated[OrderService, Depends(get_order_service)],
-    limit: Annotated[
-        int, Query(ge=1, le=100, description="Maximum number of orders to return")
-    ] = 50,
 ) -> list[OrderResponse]:
     """
-    Get all orders
+    Get all orders with optional filters.
 
     Args:
-        limit: Maximum number of orders to return (1-100, default: 50)
+        filters: Query filters (ID, status, dates, sorting)
         service: Injected order service
 
     Returns:
-        list[OrderResponse]: List of orders
+        list[OrderResponse]: Filtered and sorted orders
     """
-    result: list[OrderResponse] = service.get_all_orders(limit=limit)
-    return result
+    return service.get_all_orders(filters=filters)
 
 
 @router.patch(

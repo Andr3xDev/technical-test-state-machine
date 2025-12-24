@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/axios';
-import type { Order } from '../types';
+import type { Order, OrderFilters } from '../types';
 
 /**
  * Request body for updating order status
@@ -13,10 +13,37 @@ export interface UpdateOrderStatusRequest {
  */
 export const orderService = {
   /**
-   * Get list of orders
+   * Get list of orders with optional filters
    */
-  getOrders: async (): Promise<Order[]> => {
-    const { data } = await apiClient.get<Order[]>('/orders');
+  getOrders: async (filters?: OrderFilters): Promise<Order[]> => {
+    const params = new URLSearchParams();
+    
+    if (filters?.order_id_contains) {
+      params.append('order_id_contains', filters.order_id_contains);
+    }
+    
+    if (filters?.status) {
+      params.append('status', filters.status);
+    }
+    
+    if (filters?.date_from) {
+      params.append('date_from', filters.date_from);
+    }
+    
+    if (filters?.date_to) {
+      params.append('date_to', filters.date_to);
+    }
+    
+    if (filters?.sort_by_date) {
+      params.append('sort_by_date', filters.sort_by_date);
+    }
+    
+    if (filters?.limit) {
+      params.append('limit', filters.limit.toString());
+    }
+
+    const url = params.toString() ? `/orders?${params.toString()}` : '/orders';
+    const { data } = await apiClient.get<Order[]>(url);
     return data;
   },
 

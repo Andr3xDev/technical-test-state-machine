@@ -1,5 +1,7 @@
 """DynamoDB implementation of Order Repository."""
 
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -28,7 +30,7 @@ class DynamoDBOrderRepository(IOrderRepository):
         self._settings = settings
         self._table = self._get_table()
 
-    def _get_table(self) -> "Table":
+    def _get_table(self) -> Table:
         """Initialize DynamoDB table connection."""
         try:
             config: dict[str, Any] = {"region_name": self._settings.AWS_REGION}
@@ -90,26 +92,22 @@ class DynamoDBOrderRepository(IOrderRepository):
                 reason=exc.response["Error"]["Code"],
             ) from exc
 
-    def list(
-        self, limit: int = 50, last_evaluated_key: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+    def list(self, limit: int = 100) -> list[OrderModel]:
+        """
+        List all orders from DynamoDB.
+
+        Args:
+            limit: Maximum number of items to retrieve
+
+        Returns:
+            List of OrderModel instances
+        """
         try:
-            params: dict[str, Any] = {
-                "Limit": limit,
-                "FilterExpression": Key("sk").eq("METADATA"),
-            }
-
-            if last_evaluated_key:
-                params["ExclusiveStartKey"] = last_evaluated_key
-
-            response = self._table.scan(**params)
-            orders = [OrderModel(**item) for item in response.get("Items", [])]
-
-            result: dict[str, Any] = {"items": orders}
-            if "LastEvaluatedKey" in response:
-                result["last_evaluated_key"] = response["LastEvaluatedKey"]
-
-            return result
+            response = self._table.scan(
+                Limit=limit,
+                FilterExpression=Key("sk").eq("METADATA"),
+            )
+            return [OrderModel(**item) for item in response.get("Items", [])]
 
         except ClientError as exc:
             raise RepositoryError(
