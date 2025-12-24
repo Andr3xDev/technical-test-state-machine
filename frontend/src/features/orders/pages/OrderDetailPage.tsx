@@ -1,6 +1,8 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useOrder } from '../hooks/useOrders';
 import { OrderDetailHeader } from '../components/OrderDetailHeader';
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 /**
  * Order detail page component
