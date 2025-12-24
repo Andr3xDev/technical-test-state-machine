@@ -71,7 +71,7 @@ export const OrdersListPage = () => {
 
       <FilterBar onApplyFilters={handleApplyFilters} />
 
-      {viewFromUrl === 'list' ? <OrderList filters={filters} /> : <KanbanBoard />}
+      {viewFromUrl === 'list' ? <OrderList filters={filters} /> : <KanbanBoard filters={filters} />}
     </div>
   );
 };
