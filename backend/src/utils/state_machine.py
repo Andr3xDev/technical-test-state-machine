@@ -182,3 +182,18 @@ class OrderStateMachine:
             if self.can_transition(trigger):
                 available.append(trigger)
         return available
+
+    def get_available_states(self) -> list[str]:
+        """
+        Get all possible destination states from the current state.
+
+        Returns:
+            list[str]: List of state names that can be reached from current state
+        """
+        available_states = []
+        for transition in self._transitions:
+            if transition["source"] == self.state:
+                dest = transition["dest"]
+                if dest not in available_states:
+                    available_states.append(dest)
+        return available_states

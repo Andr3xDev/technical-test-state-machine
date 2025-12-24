@@ -157,7 +157,7 @@ def update_order_status(
         order_id=order_id,
         trigger=event.event_type,
         metadata=event.metadata,
-        actor=None,  # Could be extracted from JWT in production
+        actor=event.actor,  # Now uses actor from request
     )
 
 

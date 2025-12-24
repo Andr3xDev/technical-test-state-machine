@@ -217,15 +217,22 @@ class OrderService:
             # Store previous state
             previous_state = state_machine.get_current_state()
 
+            # Get available states before transition
+            available_states = state_machine.get_available_states()
+
             # Execute the transition
             new_state = state_machine.transition(trigger)
+
+            # Prepare metadata with available states
+            entry_metadata = metadata or {}
+            entry_metadata["available_states"] = available_states
 
             # Create history entry
             history_entry = OrderHistoryEntry(
                 trigger=trigger,
                 from_state=previous_state.value,
                 to_state=new_state,
-                metadata=metadata or {},
+                metadata=entry_metadata,
                 actor=actor or "system",
             )
 
