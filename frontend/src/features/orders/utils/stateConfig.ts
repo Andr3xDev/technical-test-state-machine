@@ -1,6 +1,5 @@
 import type { 
   OrderState, 
-  TriggerType, 
   StateConfig, 
   KanbanColumn,
   StateBadgeVariant,
@@ -234,68 +233,34 @@ export const STATE_COLORS: Record<OrderState, string> = {
 };
 
 /**
- * Helper: Get available transitions for a state
+ * Get available transitions for a state
  */
 export const getAvailableTransitions = (state: OrderState): StateTransition[] => {
   return STATE_CONFIG[state] || [];
 };
 
 /**
- * Helper: Check if a transition is valid from current state
+ * Human-readable labels for triggers (snake_case from backend)
  */
-export const isValidTransition = (
-  currentState: OrderState, 
-  trigger: TriggerType
-): boolean => {
-  const transitions = STATE_CONFIG[currentState];
-  return transitions.some(t => t.trigger === trigger);
+export const TRIGGER_LABELS: Record<string, string> = {
+  verify_biometric: 'Pending Biometrical Verification',
+  no_verification_needed: 'No Verification Needed',
+  payment_failed: 'Payment Failed',
+  cancel_order: 'Order Cancelled',
+  verification_success: 'Biometrical Verification Successful',
+  verification_failed: 'Verification Failed',
+  payment_success: 'Payment Successful',
+  prepare_shipment: 'Preparing Shipment',
+  dispatch_item: 'Item Dispatched',
+  deliver_item: 'Item Received by Customer',
+  delivery_issue: 'Delivery Issue',
+  initiate_return: 'Return Initiated by Customer',
+  receive_return: 'Item Received Back',
+  process_refund: 'Refund Processed',
 };
 
 /**
- * Helper: Get next state given a trigger
- */
-export const getNextState = (
-  currentState: OrderState, 
-  trigger: TriggerType
-): OrderState | null => {
-  const transition = STATE_CONFIG[currentState]?.find(t => t.trigger === trigger);
-  return transition?.nextState || null;
-};
-
-/**
- * Helper: Get Kanban column name for a state
- */
-export const getKanbanColumn = (state: OrderState): string | null => {
-  for (const [key, column] of Object.entries(KANBAN_COLUMNS)) {
-    if (column.states.includes(state)) {
-      return key;
-    }
-  }
-  return null;
-};
-
-/**
- * Helper: Human-readable labels for triggers
- */
-export const TRIGGER_LABELS: Record<TriggerType, string> = {
-  pendingBiometricalVerification: 'Pending Biometrical Verification',
-  noVerificationNeeded: 'No Verification Needed',
-  paymentFailed: 'Payment Failed',
-  orderCancelled: 'Order Cancelled',
-  biometricalVerificationSuccessful: 'Biometrical Verification Successful',
-  verificationFailed: 'Verification Failed',
-  paymentSuccessful: 'Payment Successful',
-  preparingShipment: 'Preparing Shipment',
-  itemDispatched: 'Item Dispatched',
-  itemReceivedByCustomer: 'Item Received by Customer',
-  deliveryIssue: 'Delivery Issue',
-  returnInitiatedByCustomer: 'Return Initiated by Customer',
-  itemReceivedBack: 'Item Received Back',
-  refundProcessed: 'Refund Processed',
-};
-
-/**
- * Helper: Human-readable labels for states
+ * Human-readable labels for states
  */
 export const STATE_LABELS: Record<OrderState, string> = {
   Pending: 'Pending',
