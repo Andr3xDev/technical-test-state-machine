@@ -1,3 +1,9 @@
+"""API Router Configuration.
+
+Aggregates all API endpoints and provides a single router
+to be mounted in the main FastAPI application.
+"""
+
 from fastapi import APIRouter
 
 from .order_controller import router as order_router

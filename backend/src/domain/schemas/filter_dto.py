@@ -18,7 +18,12 @@ class SortOrder(str, Enum):
 
 
 class OrderFilters(BaseModel):
-    """Query filters for order search with FastAPI integration."""
+    """
+    Query filters for order search with FastAPI integration.
+
+    Provides comprehensive filtering, sorting, and pagination options for order queries.
+    All filters are optional and can be combined for refined searches.
+    """
 
     order_id_contains: str | None = Field(
         default=None,
@@ -48,6 +53,11 @@ class OrderFilters(BaseModel):
         ge=1,
         le=100,
         description="Maximum results",
+    )
+    offset: int = Field(
+        default=0,
+        ge=0,
+        description="Number of results to skip",
     )
 
     @model_validator(mode="after")

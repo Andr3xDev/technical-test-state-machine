@@ -31,8 +31,6 @@ app.add_middleware(
 # Include router
 app.include_router(api_router, prefix="/api")
 
-# Logger to requests
-
 
 @app.middleware("http")
 async def log_requests(

@@ -17,7 +17,8 @@ export const OrdersListPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const viewFromUrl = searchParams.get('view');
-  const [filters, setFilters] = useState<OrderFilters>({ sort_by_date: 'desc', limit: 50 });
+  const [baseFilters, setBaseFilters] = useState<OrderFilters>({ sort_by_date: 'desc' });
+  const [page, setPage] = useState(1);
 
   // Validate and redirect if view parameter is invalid
   useEffect(() => {
@@ -36,7 +37,28 @@ export const OrdersListPage = () => {
   };
 
   const handleApplyFilters = (newFilters: OrderFilters) => {
-    setFilters(newFilters);
+    // Store filters without pagination parameters
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { limit: _limit, offset: _offset, ...filtersWithoutPagination } = newFilters;
+    setBaseFilters(filtersWithoutPagination);
+    setPage(1);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+  };
+
+  // Create list filters with pagination
+  const listFilters = {
+    ...baseFilters,
+    limit: 10,
+    offset: (page - 1) * 10,
+  };
+
+  // Create kanban filters with limit but no pagination
+  const kanbanFilters = {
+    ...baseFilters,
+    limit: 25,
   };
 
   return (
@@ -71,7 +93,15 @@ export const OrdersListPage = () => {
 
       <FilterBar onApplyFilters={handleApplyFilters} />
 
-      {viewFromUrl === 'list' ? <OrderList filters={filters} /> : <KanbanBoard filters={filters} />}
+      {viewFromUrl === 'list' ? (
+        <OrderList 
+          filters={listFilters} 
+          page={page}
+          onPageChange={handlePageChange}
+        />
+      ) : (
+        <KanbanBoard filters={kanbanFilters} />
+      )}
     </div>
   );
 };

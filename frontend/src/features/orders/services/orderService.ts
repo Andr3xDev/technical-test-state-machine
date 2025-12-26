@@ -44,6 +44,10 @@ export const orderService = {
       params.append('limit', filters.limit.toString());
     }
 
+    if (filters?.offset !== undefined) {
+      params.append('offset', filters.offset.toString());
+    }
+
     const url = params.toString() ? `/orders?${params.toString()}` : '/orders';
     const { data } = await apiClient.get<Order[]>(url);
     return data;

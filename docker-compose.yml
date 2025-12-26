@@ -9,14 +9,15 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       - PYTHONPATH=/app
+      - APP_NAME=${APP_NAME:-backend}
+      - DEBUG=${DEBUG:-True}
       - TABLE_NAME=${TABLE_NAME:-orders}
-      - AWS_REGION=us-east-1
+      - AWS_REGION=${AWS_REGION:-us-east-1}
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}
     volumes:
       - ./backend/src:/app/src
-      - ./backend/.env:/app/.env
     command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
     networks:
       - app-network
@@ -29,7 +30,7 @@ services:
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_URL=http://localhost:8000
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8000}
     volumes:
       - ./frontend/src:/app/src
       - ./frontend/public:/app/public

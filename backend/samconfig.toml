@@ -1,0 +1,13 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "orders-back"
+resolve_s3 = true
+s3_prefix = "orders-back"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "TableName=\"orders\""
+image_repositories = []
+
+[default.global.parameters]
+region = "us-east-1"

@@ -22,7 +22,7 @@ export const OrderTimeline: FC<OrderTimelineProps> = ({ history }) => {
     <Card className="p-4 border">
       <h2 className="text-base font-semibold mb-4">Order History</h2>
       {sortedHistory.length === 0 ? (
-        <div className="flex items-center justify-center h-[320px] text-gray-500">
+        <div className="flex items-center justify-center h-[320px] text-muted-foreground">
           <p className="text-sm">No history available - Order just created</p>
         </div>
       ) : (

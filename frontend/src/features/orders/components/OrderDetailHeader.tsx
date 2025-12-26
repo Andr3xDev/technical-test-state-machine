@@ -52,13 +52,13 @@ export const OrderDetailHeader: FC<OrderDetailHeaderProps> = ({
 
       <div className="flex items-center justify-between">
         <div className="space-y-3">
-          <h1 className="text-2xl font-bold text-gray-900">Order #{orderId}</h1>
-          <div className="flex items-center gap-3 text-sm text-gray-600">
+          <h1 className="text-2xl font-bold text-foreground">Order #{orderId}</h1>
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
-              <span className="text-gray-500">Amount:</span>
+              <span className="text-muted-foreground">Amount:</span>
               <span>{formattedAmount}</span>
             </div>
-            <span className="text-gray-300">•</span>
+            <span className="text-border">•</span>
             <TooltipProvider delayDuration={200}>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -81,9 +81,9 @@ export const OrderDetailHeader: FC<OrderDetailHeaderProps> = ({
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-            <span className="text-gray-300">•</span>
+            <span className="text-border">•</span>
             <div className="flex items-center gap-2">
-              <span className="text-gray-500">Status:</span>
+              <span className="text-muted-foreground">Status:</span>
               <Badge
                 variant={STATE_BADGE_VARIANT[status as keyof typeof STATE_BADGE_VARIANT]}
                 className="px-2.5 py-0.5 h-auto text-xs"
