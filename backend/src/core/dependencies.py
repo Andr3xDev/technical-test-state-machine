@@ -1,4 +1,3 @@
-"""
 """Dependency Injection Container.
 
 Provides application-wide dependencies following the Dependency Inversion Principle.
