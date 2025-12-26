@@ -17,7 +17,8 @@ export const OrdersListPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const viewFromUrl = searchParams.get('view');
-  const [filters, setFilters] = useState<OrderFilters>({ sort_by_date: 'desc', limit: 50 });
+  const [filters, setFilters] = useState<OrderFilters>({ sort_by_date: 'desc', limit: 10, offset: 0 });
+  const [page, setPage] = useState(1);
 
   // Validate and redirect if view parameter is invalid
   useEffect(() => {
@@ -36,7 +37,14 @@ export const OrdersListPage = () => {
   };
 
   const handleApplyFilters = (newFilters: OrderFilters) => {
-    setFilters(newFilters);
+    setFilters({ ...newFilters, limit: 10, offset: 0 });
+    setPage(1);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    const offset = (newPage - 1) * 10;
+    setFilters({ ...filters, offset });
   };
 
   return (
@@ -71,7 +79,15 @@ export const OrdersListPage = () => {
 
       <FilterBar onApplyFilters={handleApplyFilters} />
 
-      {viewFromUrl === 'list' ? <OrderList filters={filters} /> : <KanbanBoard filters={filters} />}
+      {viewFromUrl === 'list' ? (
+        <OrderList 
+          filters={filters} 
+          page={page}
+          onPageChange={handlePageChange}
+        />
+      ) : (
+        <KanbanBoard filters={filters} />
+      )}
     </div>
   );
 };

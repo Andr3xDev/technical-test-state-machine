@@ -92,7 +92,7 @@ export const KanbanBoard = ({ filters }: KanbanBoardProps) => {
                     }}
                   >
                     <CardHeader className="pb-0.5 pt-1 px-2">
-                      <CardTitle className="text-xs font-semibold text-gray-900 truncate mb-0.5">
+                      <CardTitle className="text-xs font-semibold text-foreground truncate mb-0.5">
                         {order.order_id}
                       </CardTitle>
                       <Badge 
@@ -106,12 +106,12 @@ export const KanbanBoard = ({ filters }: KanbanBoardProps) => {
                     <div className="space-y-0.5">
                       {/* Amount & Products in same line */}
                       <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-0.5 text-xs font-semibold text-gray-900">
-                          <DollarSign className="h-2.5 w-2.5 text-green-600" />
+                        <div className="flex items-center gap-0.5 text-xs font-semibold text-foreground">
+                          <DollarSign className="h-2.5 w-2.5 text-green-600 dark:text-green-400" />
                           <span>{formatAmount(order.amount)}</span>
                         </div>
-                        <div className="flex items-center gap-0.5 text-xs text-gray-600">
-                          <Package className="h-2.5 w-2.5 text-blue-600" />
+                        <div className="flex items-center gap-0.5 text-xs text-muted-foreground">
+                          <Package className="h-2.5 w-2.5 text-blue-600 dark:text-blue-400" />
                           <span>
                             {order.product_ids.length} {order.product_ids.length === 1 ? 'product' : 'products'}
                           </span>
@@ -119,16 +119,16 @@ export const KanbanBoard = ({ filters }: KanbanBoardProps) => {
                       </div>
 
                       {/* Date */}
-                      <div className="flex items-center gap-0.5 text-xs text-gray-500">
-                        <Calendar className="h-2.5 w-2.5 text-gray-400" />
+                      <div className="flex items-center gap-0.5 text-xs text-muted-foreground">
+                        <Calendar className="h-2.5 w-2.5" />
                         <span className="font-medium">Updated:</span>
                         <span>{formatDate(order.updated_at)}</span>
                       </div>
 
                       {/* History count */}
                       {order.history && order.history.length > 0 && (
-                        <div className="pt-0.5 border-t border-gray-100">
-                          <span className="text-xs text-gray-500">
+                        <div className="pt-0.5 border-t">
+                          <span className="text-xs text-muted-foreground">
                             {order.history.length} {order.history.length === 1 ? 'transition' : 'transitions'}
                           </span>
                         </div>

@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../../assets/logo/logo.png';
+import { ThemeToggle } from '../ThemeToggle';
 
 interface HeaderProps {
   title?: string;
@@ -19,9 +20,8 @@ export const Header: FC<HeaderProps> = ({ title = 'Orders Management' }) => {
           <h1 className="text-lg font-semibold">{title}</h1>
         </Link>
         
-        {/* Espacio para futuras acciones: usuario, notificaciones, etc. */}
         <div className="flex items-center gap-4">
-          {/* Placeholder para menú de usuario */}
+          <ThemeToggle />
         </div>
       </div>
     </header>

@@ -62,7 +62,7 @@ export const AvailableActions: FC<AvailableActionsProps> = ({
       <h2 className="text-base font-semibold mb-4">Available Actions</h2>
 
       {isTerminalState ? (
-        <div className="text-sm text-gray-500 text-center py-6">
+        <div className="text-sm text-muted-foreground text-center py-6">
           No actions available - terminal state
         </div>
       ) : (
@@ -70,7 +70,7 @@ export const AvailableActions: FC<AvailableActionsProps> = ({
           {/* Input fields */}
           <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-gray-700">
+              <label className="text-xs font-medium text-foreground">
                 Actor <span className="text-red-500">*</span>
               </label>
               <Input
@@ -83,7 +83,7 @@ export const AvailableActions: FC<AvailableActionsProps> = ({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-gray-700">Reason (optional)</label>
+              <label className="text-xs font-medium text-foreground">Reason (optional)</label>
               <Input
                 placeholder="e.g., Customer requested"
                 value={reason}
@@ -96,7 +96,7 @@ export const AvailableActions: FC<AvailableActionsProps> = ({
 
           {/* Action buttons */}
           <div>
-            <h3 className="text-xs font-medium text-gray-700 mb-2">Select Action:</h3>
+            <h3 className="text-xs font-medium text-foreground mb-2">Select Action:</h3>
             <div className="flex flex-wrap gap-2">
               {availableTransitions.map((trigger) => (
                 <Button

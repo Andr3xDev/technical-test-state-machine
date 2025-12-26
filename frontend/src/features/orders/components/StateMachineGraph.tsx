@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import type { OrderHistoryEntry } from '../types';
 import { STATE_LABELS, STATE_CONFIG } from '../utils/stateConfig';
@@ -24,7 +25,13 @@ interface TreeNode {
 
 /**
  * State Machine Graph Component
- * Visualizes the order state flow as a decision tree with SVG
+ * 
+ * Visualizes order state transitions as an interactive decision tree using SVG.
+ * Shows the path taken, current state, possible next states, and skipped alternatives.
+ * 
+ * @param currentState - The current order state
+ * @param history - Array of state transition history entries
+ * @param nextStates - Available next states from current position
  */
 export const StateMachineGraph: FC<StateMachineGraphProps> = ({
   currentState,
@@ -36,7 +43,36 @@ export const StateMachineGraph: FC<StateMachineGraphProps> = ({
   const LEVEL_HEIGHT = 120;
   const NODE_SPACING = 60;
 
-  // Build decision tree from history with positions
+  const [isDark, setIsDark] = useState(false);
+  
+  useEffect(() => {
+    // Detect and sync with current theme
+    const checkTheme = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    
+    checkTheme();
+    
+    // Watch for theme changes using MutationObserver
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    
+    return () => observer.disconnect();
+  }, []);
+
+  /**
+   * Builds a decision tree structure from order history
+   * 
+   * Creates nodes for:
+   * - Initial state
+   * - Each transition in history with alternatives
+   * - Possible next states from current position
+   * 
+   * @returns Array of positioned tree nodes
+   */
   const buildDecisionTree = (): TreeNode[] => {
     const nodes: TreeNode[] = [];
     
@@ -138,9 +174,9 @@ export const StateMachineGraph: FC<StateMachineGraphProps> = ({
   const nodes = buildDecisionTree();
   
   // Calculate SVG dimensions
+  const minX = Math.min(...nodes.map(n => n.x - NODE_WIDTH / 2));
+  const maxX = Math.max(...nodes.map(n => n.x + NODE_WIDTH / 2));
   const maxY = Math.max(...nodes.map(n => n.y)) + NODE_HEIGHT + 40;
-  const minX = Math.min(...nodes.map(n => n.x)) - NODE_WIDTH / 2 - 40;
-  const maxX = Math.max(...nodes.map(n => n.x)) + NODE_WIDTH / 2 + 40;
   const svgWidth = maxX - minX;
   const svgHeight = maxY;
 
@@ -150,18 +186,38 @@ export const StateMachineGraph: FC<StateMachineGraphProps> = ({
   const getNodeColor = (node: TreeNode) => {
     // Terminal states when current should be green
     if (node.isCurrent && TERMINAL_STATES.includes(node.state)) {
-      return { fill: '#d1fae5', stroke: '#059669', strokeWidth: 3 };
+      return { 
+        fill: isDark ? '#064e3b' : '#d1fae5', 
+        stroke: isDark ? '#10b981' : '#059669', 
+        strokeWidth: 3 
+      };
     }
-    if (node.isCurrent) return { fill: '#dbeafe', stroke: '#2563eb', strokeWidth: 3 };
-    if (node.isTaken) return { fill: '#d1fae5', stroke: '#059669', strokeWidth: 2.5 };
-    if (node.isPossible) return { fill: '#dbeafe', stroke: '#3b82f6', strokeWidth: 2 };
-    return { fill: '#f3f4f6', stroke: '#9ca3af', strokeWidth: 1.5 };
+    if (node.isCurrent) return { 
+      fill: isDark ? '#1e3a8a' : '#dbeafe', 
+      stroke: isDark ? '#3b82f6' : '#2563eb', 
+      strokeWidth: 3 
+    };
+    if (node.isTaken) return { 
+      fill: isDark ? '#064e3b' : '#d1fae5', 
+      stroke: isDark ? '#10b981' : '#059669', 
+      strokeWidth: 2.5 
+    };
+    if (node.isPossible) return { 
+      fill: isDark ? '#1e3a8a' : '#dbeafe', 
+      stroke: isDark ? '#60a5fa' : '#3b82f6', 
+      strokeWidth: 2 
+    };
+    return { 
+      fill: isDark ? '#374151' : '#f3f4f6', 
+      stroke: isDark ? '#6b7280' : '#9ca3af', 
+      strokeWidth: 1.5 
+    };
   };
 
   const getLineColor = (node: TreeNode) => {
-    if (node.isTaken) return '#059669';
-    if (node.isPossible) return '#3b82f6';
-    return '#d1d5db';
+    if (node.isTaken) return isDark ? '#10b981' : '#059669';
+    if (node.isPossible) return isDark ? '#60a5fa' : '#3b82f6';
+    return isDark ? '#4b5563' : '#d1d5db';
   };
 
   const getLineStyle = (node: TreeNode) => {
@@ -172,23 +228,23 @@ export const StateMachineGraph: FC<StateMachineGraphProps> = ({
   return (
     <Card className="p-4 border h-full flex flex-col overflow-hidden">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-base font-semibold text-slate-700">State Flow Tree</h2>
+        <h2 className="text-base font-semibold text-foreground">State Flow Tree</h2>
         <div className="flex items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded border-2 border-green-600 bg-green-100" />
-            <span className="text-gray-600">Path</span>
+            <div className="w-4 h-4 rounded border-2 border-green-600 bg-green-100 dark:bg-green-900/30" />
+            <span className="text-muted-foreground">Path</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded border-2 border-blue-500 bg-blue-100" />
-            <span className="text-gray-600">Current</span>
+            <div className="w-4 h-4 rounded border-2 border-blue-500 bg-blue-100 dark:bg-blue-900/30" />
+            <span className="text-muted-foreground">Current</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded border-2 border-dashed border-blue-400 bg-blue-50" />
-            <span className="text-gray-600">Next</span>
+            <div className="w-4 h-4 rounded border-2 border-dashed border-blue-400 bg-blue-50 dark:bg-blue-900/20" />
+            <span className="text-muted-foreground">Next</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded border border-gray-400 bg-gray-100" />
-            <span className="text-gray-600">Skipped</span>
+            <div className="w-4 h-4 rounded border border-gray-400 bg-gray-100 dark:bg-gray-700" />
+            <span className="text-muted-foreground">Skipped</span>
           </div>
         </div>
       </div>
@@ -251,8 +307,7 @@ export const StateMachineGraph: FC<StateMachineGraphProps> = ({
                   x={x + NODE_WIDTH / 2}
                   y={y + NODE_HEIGHT / 2 - 2}
                   textAnchor="middle"
-                  className="text-xs font-semibold"
-                  fill={node.isTaken || node.isCurrent ? '#1f2937' : '#6b7280'}
+                  className="text-xs font-semibold fill-foreground"
                 >
                   {STATE_LABELS[node.state as keyof typeof STATE_LABELS] || node.state}
                 </text>
@@ -264,7 +319,7 @@ export const StateMachineGraph: FC<StateMachineGraphProps> = ({
                     y={y + NODE_HEIGHT / 2 + 12}
                     textAnchor="middle"
                     className="text-[10px] font-bold"
-                    fill={TERMINAL_STATES.includes(node.state) ? '#059669' : '#2563eb'}
+                    fill={TERMINAL_STATES.includes(node.state) ? '#10b981' : '#3b82f6'}
                   >
                     {TERMINAL_STATES.includes(node.state) ? '✓ COMPLETED' : '● ACTIVE'}
                   </text>
@@ -276,8 +331,7 @@ export const StateMachineGraph: FC<StateMachineGraphProps> = ({
                     x={x + NODE_WIDTH / 2}
                     y={y + NODE_HEIGHT / 2 + 12}
                     textAnchor="middle"
-                    className="text-[10px]"
-                    fill="#9ca3af"
+                    className="text-[10px] fill-muted-foreground"
                   >
                     not taken
                   </text>
@@ -289,8 +343,7 @@ export const StateMachineGraph: FC<StateMachineGraphProps> = ({
                     x={x + NODE_WIDTH / 2}
                     y={y + NODE_HEIGHT / 2 + 12}
                     textAnchor="middle"
-                    className="text-[10px] font-semibold"
-                    fill="#3b82f6"
+                    className="text-[10px] font-semibold fill-blue-500"
                   >
                     → available
                   </text>

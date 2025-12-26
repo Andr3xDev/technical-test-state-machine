@@ -27,7 +27,7 @@ export const OrderDetailPage = () => {
   if (isLoading) {
     return (
       <div className="container mx-auto p-8">
-        <div className="animate-pulse h-12 w-1/3 bg-gray-200 rounded" />
+        <div className="animate-pulse h-12 w-1/3 bg-muted rounded" />
       </div>
     );
   }

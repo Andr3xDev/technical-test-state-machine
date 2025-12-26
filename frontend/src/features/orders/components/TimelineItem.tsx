@@ -43,30 +43,30 @@ export const TimelineItem: FC<TimelineItemProps> = ({ entry, isLast }) => {
       {/* Timeline line & dot */}
       <div className="flex flex-col items-center">
         <div className="w-2.5 h-2.5 rounded-full bg-blue-500 mt-1.5 flex-shrink-0" />
-        {!isLast && <div className="w-0.5 h-full bg-gray-200 mt-1" />}
+        {!isLast && <div className="w-0.5 h-full bg-border mt-1" />}
       </div>
 
       {/* Content */}
       <div className={`flex-1 min-w-0 ${!isLast ? 'pb-6' : ''}`}>
         <div className="flex flex-col gap-1">
           {/* Trigger title */}
-          <h4 className="font-semibold text-sm text-gray-900 break-words">{triggerLabel}</h4>
+          <h4 className="font-semibold text-sm text-foreground break-words">{triggerLabel}</h4>
 
           {/* Date & Actor */}
-          <div className="flex items-center gap-2 text-xs text-gray-500 flex-wrap">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
             <span>{formattedDate}</span>
             <span>•</span>
             <span className="break-words">{entry.actor}</span>
           </div>
 
           {/* State transition */}
-          <div className="text-xs text-gray-600 mt-0.5 break-words">
+          <div className="text-xs text-muted-foreground mt-0.5 break-words">
             {entry.from_state} → {entry.to_state}
           </div>
 
           {/* Metadata */}
           {metadataText && (
-            <div className="text-xs text-gray-600 mt-1 whitespace-pre-line break-words">{metadataText}</div>
+            <div className="text-xs text-muted-foreground mt-1 whitespace-pre-line break-words">{metadataText}</div>
           )}
         </div>
       </div>
