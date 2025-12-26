@@ -1,6 +1,8 @@
 """
-Dependency injection container
-Provides application-wide dependencies following dependency inversion principle
+"""Dependency Injection Container.
+
+Provides application-wide dependencies following the Dependency Inversion Principle.
+Implements singleton pattern for repository instances and factory pattern for services.
 """
 from functools import lru_cache
 from typing import Annotated

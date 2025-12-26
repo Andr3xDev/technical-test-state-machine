@@ -3,7 +3,7 @@ from decimal import Decimal
 from pydantic import BaseModel, Field
 
 from src.domain.enums import OrderStatus
-from src.domain.models.orden_history import OrderHistoryEntry
+from src.domain.models.order_history import OrderHistoryEntry
 
 
 class OrderModel(BaseModel):
