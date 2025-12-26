@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
 
-# Load environment variables from root .env
+# Load only VITE_ variables from .env (excludes AWS credentials)
 if [ -f "../.env" ]; then
-    export $(grep -v '^#' ../.env | xargs)
+    export $(grep '^VITE_' ../.env | xargs)
 fi
 
 pnpm install --silent
