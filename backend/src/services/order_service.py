@@ -117,8 +117,8 @@ class OrderService:
         if filters is None:
             filters = OrderFilters()
 
-        # Retrieve all orders from repository
-        orders = self.repository.list(limit=filters.limit)
+        # Retrieve ALL orders from repository (no limit at DB level)
+        orders = self.repository.list()
 
         # Apply business logic filters
         filtered_orders = self._apply_filters(orders, filters)
@@ -127,7 +127,7 @@ class OrderService:
         sorted_orders = self._apply_sorting(
             filtered_orders, filters.sort_by_date)
 
-        # Apply pagination (offset and limit)
+        # Apply pagination (offset and limit) AFTER filtering and sorting
         start = filters.offset
         end = start + filters.limit
         paginated_orders = sorted_orders[start:end]
