@@ -12,6 +12,7 @@ export const useOrders = (filters?: OrderFilters) => {
   return useQuery({
     queryKey: [QUERY_KEYS.ORDERS, filters],
     queryFn: () => orderService.getOrders(filters),
+    placeholderData: (previousData) => previousData, // Keep previous data while loading
   });
 };
 

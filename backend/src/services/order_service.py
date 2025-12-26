@@ -97,13 +97,21 @@ class OrderService:
         self, filters: OrderFilters | None = None
     ) -> list[OrderResponse]:
         """
-        Get all orders with optional filtering and sorting.
+        Retrieve orders with optional filtering, sorting, and pagination.
+        This method applies filters and sorting to the complete dataset before
+        applying pagination. This ensures consistent results across pages.
 
         Args:
-            filters: Optional filter criteria (ID search, status, date range, sorting)
+            filters: Optional filter criteria including:
+                - order_id_contains: Partial ID match
+                - status: Filter by order status
+                - date_from/date_to: Date range filter
+                - sort_by_date: Sort direction (asc/desc)
+                - limit: Maximum results per page
+                - offset: Number of results to skip
 
         Returns:
-            list[OrderResponse]: Filtered and sorted orders
+            list[OrderResponse]: Filtered, sorted, and paginated orders
         """
         # Use default filters if none provided
         if filters is None:
@@ -119,7 +127,12 @@ class OrderService:
         sorted_orders = self._apply_sorting(
             filtered_orders, filters.sort_by_date)
 
-        return [OrderResponse.model_validate(order) for order in sorted_orders]
+        # Apply pagination (offset and limit)
+        start = filters.offset
+        end = start + filters.limit
+        paginated_orders = sorted_orders[start:end]
+
+        return [OrderResponse.model_validate(order) for order in paginated_orders]
 
     def _apply_filters(
         self, orders: list[OrderModel], filters: OrderFilters

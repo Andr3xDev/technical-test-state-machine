@@ -40,6 +40,7 @@ export interface OrderFilters {
   date_to?: string; // YYYY-MM-DD
   sort_by_date?: SortOrder;
   limit?: number;
+  offset?: number;
 }
 
 /**
