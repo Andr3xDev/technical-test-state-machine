@@ -38,7 +38,8 @@ export const OrdersListPage = () => {
 
   const handleApplyFilters = (newFilters: OrderFilters) => {
     // Store filters without pagination parameters
-    const { limit, offset, ...filtersWithoutPagination } = newFilters;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { limit: _limit, offset: _offset, ...filtersWithoutPagination } = newFilters;
     setBaseFilters(filtersWithoutPagination);
     setPage(1);
   };
