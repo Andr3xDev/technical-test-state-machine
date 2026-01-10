@@ -1,29 +1,24 @@
-"""
-Order Service
+""" Order Service
 Business logic for order management
 """
 from __future__ import annotations
 
-from datetime import UTC, datetime
-from typing import Any
-from uuid import uuid4
-
-from src.domain import (
+from src.api.schemas import (
     AvailableTransitionsResponse,
-    InvalidTriggerError,
     OrderCreate,
-    OrderCreationError,
     OrderFilters,
-    OrderHistoryEntry,
-    OrderModel,
-    OrderNotFoundError,
     OrderResponse,
-    OrderStatus,
-    OrderTrigger,
-    OrderUpdateError,
     SortOrder,
 )
-from src.repositories import IOrderRepository
+from src.domain import (
+    InvalidTriggerError,
+    OrderCreationError,
+    OrderModel,
+    OrderNotFoundError,
+    OrderTrigger,
+    OrderUpdateError,
+)
+from src.infrastructure.persistence import IOrderRepository
 from src.utils import OrderStateMachine
 
 
@@ -41,7 +36,7 @@ class OrderService:
 
     def create_order(self, order_data: OrderCreate) -> OrderResponse:
         """
-        Create a new order
+        Create a new order.
 
         Args:
             order_data: Order creation data
@@ -53,26 +48,13 @@ class OrderService:
             OrderCreationError: If order creation fails
         """
         try:
-            # Generate unique order ID
-            order_id = str(uuid4())
-            timestamp = datetime.now(UTC).isoformat()
-
-            # Create order model using model_dump for cleaner mapping
-            order = OrderModel(
-                pk=f"ORDER#{order_id}",
-                sk="METADATA",
-                order_id=order_id,
-                status=OrderStatus.PENDING,
-                created_at=timestamp,
-                updated_at=timestamp,
-                history=[],
-                **order_data.model_dump(),  # Extracts missing data
+            # Tell model to create itself
+            order = OrderModel.create_new(
+                amount=order_data.amount,
+                product_ids=order_data.product_ids,
             )
 
-            # Save to repository
             created_order = self.repository.create(order)
-
-            # Return response DTO using Pydantic model_validate
             return OrderResponse.model_validate(created_order)
         except Exception as e:
             raise OrderCreationError(str(e)) from e
@@ -93,9 +75,7 @@ class OrderService:
         order = self.repository.get_by_id(order_id)
         return OrderResponse.model_validate(order)
 
-    def get_all_orders(
-        self, filters: OrderFilters | None = None
-    ) -> list[OrderResponse]:
+    def get_all_orders(self, filters: OrderFilters | None = None) -> list[OrderResponse]:
         """
         Retrieve orders with optional filtering, sorting, and pagination.
         This method applies filters and sorting to the complete dataset before
@@ -186,86 +166,56 @@ class OrderService:
         self,
         order_id: str,
         trigger: OrderTrigger,
-        metadata: dict[str, Any] | None = None,
+        metadata: dict[str, str] | None = None,
         actor: str | None = None,
     ) -> OrderResponse:
         """
-        Update order status using state machine validation.
+        Update order status using autonomous state machine.
 
-        This method:
-        1. Retrieves the order
-        2. Validates the state transition using the state machine
-        3. Creates a history entry
-        4. Updates and persists the order
+        Follows "Tell, Don't Ask" - delegates all logic to collaborators.
 
         Args:
-            order_id: The order ID to update
-            trigger: The trigger event to apply
-            metadata: Optional metadata for the history entry
-            actor: Optional actor ID (user/system) performing the action
+            order_id: Order to update
+            trigger: Event to apply
+            metadata: Optional metadata
+            actor: Who triggered the action
 
         Returns:
-            OrderResponse: Updated order information
+            OrderResponse: Updated order
 
         Raises:
             OrderNotFoundError: If order not found
-            InvalidTriggerError: If trigger is not valid from current state
-            OrderUpdateError: If update operation fails
+            InvalidTriggerError: If transition not valid
+            OrderUpdateError: If update fails
         """
         try:
-            # Get the current order
             order = self.repository.get_by_id(order_id)
 
-            # Initialize state machine with current state
             state_machine = OrderStateMachine(current_state=order.status)
-
-            # Validate the transition is possible
-            if not state_machine.can_transition(trigger):
-                raise InvalidTriggerError(
-                    trigger=trigger.value,
-                    current_state=order.status.value,
-                    order_id=order_id,
-                )
-
-            # Store previous state
-            previous_state = state_machine.get_current_state()
-
-            # Get available states before transition
-            available_states = state_machine.get_available_states()
-
-            # Execute the transition
-            new_state = state_machine.transition(trigger)
-
-            # Prepare metadata with available states
-            entry_metadata = metadata or {}
-            entry_metadata["available_states"] = available_states
-
-            # Create history entry
-            history_entry = OrderHistoryEntry(
+            result = state_machine.execute_transition(
                 trigger=trigger,
-                from_state=previous_state.value,
-                to_state=new_state,
-                metadata=entry_metadata,
+                metadata=metadata,
                 actor=actor or "system",
             )
 
-            # Update order
-            order.status = new_state
-            order.updated_at = datetime.now(UTC).isoformat()
-            order.history.append(history_entry)
+            if not result.success:
+                raise InvalidTriggerError(
+                    trigger=trigger.value,
+                    current_state=result.from_state.value,
+                    order_id=order_id,
+                )
 
-            # Persist changes
+            # Tell order to apply the transition
+            if result.history_entry:
+                order.apply_transition(result.to_state, result.history_entry)
+
             updated_order = self.repository.update(order)
-
             return OrderResponse.model_validate(updated_order)
 
         except (InvalidTriggerError, OrderNotFoundError):
-            # Re-raise domain exceptions as-is
             raise
         except Exception as e:
-            raise OrderUpdateError(
-                order_id=order_id, reason=str(e)
-            ) from e
+            raise OrderUpdateError(order_id=order_id, reason=str(e)) from e
 
     def get_available_transitions(self, order_id: str) -> AvailableTransitionsResponse:
         """

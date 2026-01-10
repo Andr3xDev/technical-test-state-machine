@@ -1,35 +1,24 @@
 """
-Order State Machine Configuration.
+Order State Machine - Autonomous state transition management.
 
-This module defines the state machine for order lifecycle management
-using the transitions library. It ensures valid state transitions and
-maintains business rules for order flow.
+Encapsulates all transition logic following "Tell, Don't Ask" principle.
 """
 
+from datetime import UTC, datetime
 from typing import Any
 
 from transitions import Machine
 
 from src.domain.enums import OrderStatus, OrderTrigger
+from src.domain.value_objects.order_history import OrderHistoryEntry
+from src.domain.value_objects.transition_result import TransitionResult
 
 
 class OrderStateMachine:
     """
-    State machine for order lifecycle management.
-
-    This class encapsulates the state transition logic for orders,
-    ensuring only valid transitions occur according to business rules.
-
-    Example:
-        >>> sm = OrderStateMachine(current_state=OrderStatus.PENDING)
-        >>> sm.can_transition(OrderTrigger.NO_VERIFICATION)
-        True
-        >>> sm.transition(OrderTrigger.NO_VERIFICATION)
-        >>> sm.state
-        'PendingPayment'
+    Autonomous state machine for order transitions.
     """
 
-    # State machine configuration with all valid transitions
     _transitions: list[dict[str, Any]] = [
         # Normal flow
         {
@@ -116,19 +105,74 @@ class OrderStateMachine:
     ]
 
     def __init__(self, current_state: OrderStatus) -> None:
-        """
-        Initialize the state machine with a starting state.
-
-        Args:
-            current_state: The current state of the order
-        """
+        """Initialize state machine at given state."""
         self.state = current_state.value
         self._machine = Machine(
             model=self,
             states=[status.value for status in OrderStatus],
             transitions=self._transitions,
             initial=current_state.value,
-            auto_transitions=False,  # Disable automatic transitions
+            auto_transitions=False,
+        )
+
+    def execute_transition(
+        self,
+        trigger: OrderTrigger,
+        metadata: dict[str, str] | None = None,
+        actor: str = "system",
+    ) -> TransitionResult:
+        """
+        Execute state transition autonomously.
+        Validates, executes, and returns complete result.
+
+        Args:
+            trigger: Event to apply
+            metadata: Optional metadata for history
+            actor: Who/what triggered the transition
+
+        Returns:
+            TransitionResult with all necessary information
+        """
+        from_state = OrderStatus(self.state)
+
+        # Check if transition is valid
+        if not self.can_transition(trigger):
+            return TransitionResult(
+                success=False,
+                from_state=from_state,
+                to_state=from_state,
+                trigger=trigger,
+                error_message=f"Invalid transition: {trigger.value} from {from_state.value}",
+            )
+
+        # Get available states before transition
+        available_states = self.get_available_states()
+
+        # Execute transition
+        trigger_method = getattr(self, trigger.value)
+        trigger_method()
+        to_state = OrderStatus(self.state)
+
+        # Build metadata with available states
+        entry_metadata: dict[str, Any] = metadata or {}
+        entry_metadata["available_states"] = available_states
+
+        # Create history entry
+        history_entry = OrderHistoryEntry(
+            trigger=trigger,
+            from_state=from_state.value,
+            to_state=to_state,
+            metadata=entry_metadata,
+            actor=actor,
+            timestamp=datetime.now(UTC).isoformat(),
+        )
+
+        return TransitionResult(
+            success=True,
+            from_state=from_state,
+            to_state=to_state,
+            trigger=trigger,
+            history_entry=history_entry,
         )
 
     def can_transition(self, trigger: OrderTrigger) -> bool:
