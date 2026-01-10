@@ -185,7 +185,7 @@ TABLE_NAME=orders
 
 3. Start the application:
 ```bash
-docker-compose up
+docker compose up
 ```
 
 The application will be available at:

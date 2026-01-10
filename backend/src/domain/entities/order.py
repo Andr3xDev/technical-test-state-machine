@@ -1,4 +1,4 @@
-"""Order domain model - Pure business entity without persistence concerns."""
+"""Order domain model."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -15,11 +15,7 @@ if TYPE_CHECKING:
 
 
 class OrderModel(BaseModel):
-    """
-    Pure domain model representing a purchase order.
-
-    Contains only business logic, independent of storage implementation.
-    """
+    """Domain model for purchase orders."""
 
     order_id: str = Field(..., description="Unique identifier")
     status: OrderStatus = Field(..., description="Current state")
@@ -35,16 +31,14 @@ class OrderModel(BaseModel):
     @classmethod
     def create_new(cls: type["Self"], amount: Decimal, product_ids: list[str]) -> "Self":
         """
-        Factory method to create a new order with proper defaults.
-
-        Encapsulates order creation logic and timestamp generation.
+        Create new order with defaults.
 
         Args:
-            amount: Order total value
-            product_ids: List of product SKUs
+            amount: Order total
+            product_ids: Product SKUs
 
         Returns:
-            New OrderModel instance
+            New OrderModel
         """
         timestamp = datetime.now(UTC).isoformat()
         return cls(
@@ -61,13 +55,11 @@ class OrderModel(BaseModel):
         self, new_status: OrderStatus, history_entry: OrderHistoryEntry
     ) -> None:
         """
-        Apply a state transition to this order.
-
-        Encapsulates the logic of updating status, timestamp, and history.
+        Apply state transition and record history.
 
         Args:
-            new_status: The new status to apply
-            history_entry: The history entry to record
+            new_status: New status
+            history_entry: History entry
         """
         self.status = new_status
         self.updated_at = datetime.now(UTC).isoformat()

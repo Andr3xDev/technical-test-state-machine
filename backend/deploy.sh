@@ -1,7 +1,6 @@
 #!/bin/bash
 set -e
 
-# Define S3 bucket name
 S3_BUCKET="order-services-deployments"
 REGION="us-east-1"
 
@@ -16,7 +15,6 @@ echo ""
 echo "Preparing dependencies..."
 poetry install --only main
 
-# Generate requirements.txt from Poetry lockfile
 poetry run pip freeze > requirements.txt
 
 echo "Building Lambda function..."

@@ -3,13 +3,22 @@
 from decimal import Decimal
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.domain.enums import OrderTrigger
 
 
 class OrderCreate(BaseModel):
     """Order creation request payload."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "product_ids": ["PROD-001", "PROD-002"],
+                "amount": "199.99"
+            }
+        }
+    )
 
     product_ids: list[str] = Field(
         ...,
@@ -25,6 +34,16 @@ class OrderCreate(BaseModel):
 
 class OrderEvent(BaseModel):
     """Event payload for triggering order state transitions."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "event_type": "verify_biometric",
+                "actor": "user123",
+                "metadata": {"biometric_score": "0.98"}
+            }
+        }
+    )
 
     event_type: OrderTrigger = Field(
         ...,

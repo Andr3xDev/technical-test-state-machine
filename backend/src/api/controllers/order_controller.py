@@ -1,8 +1,4 @@
-"""
-Order Controller
-REST API endpoints for order management
-Clean implementation using dependency injection and global error handling
-"""
+"""Order Controller - REST API endpoints for order management."""
 from __future__ import annotations
 
 from typing import Annotated
@@ -99,15 +95,9 @@ def get_all_orders(
     response_model=OrderResponse,
     status_code=status.HTTP_200_OK,
     summary="Update order status",
-    description="""Triggers a state transition using business event triggers.
+    description="""Trigger a state transition using business events.
     
-    The system validates that the transition is allowed based on the current state
-    and maintains a complete audit trail in the order history.
-    
-    Examples:
-    - deliver_item: Mark shipped order as delivered
-    - delivery_issue: Put shipped order on hold due to delivery problems
-    - cancel_order: Cancel order (from most states)
+    Validates transition rules and maintains audit trail.
     """,
     responses={
         200: {"description": "Order status updated successfully"},
@@ -136,22 +126,15 @@ def update_order_status(
     service: Annotated[OrderService, Depends(get_order_service)],
 ) -> OrderResponse:
     """
-    Update order status via state machine transition.
-
-    This endpoint validates that the requested state transition is valid
-    according to business rules and creates a history entry.
+    Update order status via state machine.
 
     Args:
-        order_id: The order ID to update
-        event: Event containing trigger and optional metadata
+        order_id: Order ID to update
+        event: Trigger event with metadata
         service: Injected order service
 
     Returns:
-        OrderResponse: Updated order with new status and history entry
-
-    Raises:
-        404: Order not found
-        400: Invalid trigger for current state
+        OrderResponse: Updated order
     """
     return service.update_order_status(
         order_id=order_id,
@@ -166,12 +149,9 @@ def update_order_status(
     response_model=AvailableTransitionsResponse,
     status_code=status.HTTP_200_OK,
     summary="Get available state transitions",
-    description="""Returns the current order status and list of valid triggers.
+    description="""Get valid state transitions for the current order state.
     
-    This endpoint is essential for frontend applications to:
-    - Display only valid action buttons for the current state
-    - Prevent invalid state transition attempts
-    - Provide dynamic UI based on order lifecycle
+    Useful for dynamic UI rendering.
     """,
     responses={
         200: {"description": "List of available transitions"},
@@ -183,19 +163,13 @@ def get_available_transitions(
     service: Annotated[OrderService, Depends(get_order_service)],
 ) -> AvailableTransitionsResponse:
     """
-    Get available state transitions for an order.
-
-    This endpoint helps frontend applications determine which actions
-    are valid for the current order state, enabling dynamic UIs.
+    Get available transitions.
 
     Args:
-        order_id: The order ID to check
+        order_id: Order ID to check
         service: Injected order service
 
     Returns:
-        AvailableTransitionsResponse: Current status and available triggers
-
-    Raises:
-        404: Order not found
+        AvailableTransitionsResponse: Available triggers
     """
     return service.get_available_transitions(order_id)

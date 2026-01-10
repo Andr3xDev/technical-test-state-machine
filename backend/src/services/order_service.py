@@ -1,6 +1,4 @@
-""" Order Service
-Business logic for order management
-"""
+"""Order Service - Business logic for order management."""
 from __future__ import annotations
 
 from src.api.schemas import (
@@ -117,23 +115,18 @@ class OrderService:
     def _apply_filters(
         self, orders: list[OrderModel], filters: OrderFilters
     ) -> list[OrderModel]:
-        """Apply filter strategies to orders list."""
+        """Apply filter strategies to orders."""
         from zoneinfo import ZoneInfo
 
         from src.core.config import get_settings
         from src.services.filters import (
             DateRangeFilter,
-            OrderFilterStrategy,
             OrderIdFilter,
             StatusFilter,
         )
 
-        filtered = orders
-        strategies: list[OrderFilterStrategy] = []
-        settings = get_settings()
-        timezone = ZoneInfo(settings.TIMEZONE)
+        strategies = []
 
-        # Build filter strategies based on criteria
         if filters.order_id_contains:
             strategies.append(OrderIdFilter(filters.order_id_contains))
 
@@ -141,6 +134,8 @@ class OrderService:
             strategies.append(StatusFilter(filters.status))
 
         if filters.date_from or filters.date_to:
+            settings = get_settings()
+            timezone = ZoneInfo(settings.TIMEZONE)
             strategies.append(
                 DateRangeFilter(
                     date_from=filters.get_date_from(),
@@ -149,7 +144,7 @@ class OrderService:
                 )
             )
 
-        # Apply all strategies sequentially
+        filtered = orders
         for strategy in strategies:
             filtered = strategy.apply(filtered)
 
@@ -170,9 +165,7 @@ class OrderService:
         actor: str | None = None,
     ) -> OrderResponse:
         """
-        Update order status using autonomous state machine.
-
-        Follows "Tell, Don't Ask" - delegates all logic to collaborators.
+        Update order status via state machine transition.
 
         Args:
             order_id: Order to update
@@ -190,8 +183,8 @@ class OrderService:
         """
         try:
             order = self.repository.get_by_id(order_id)
-
             state_machine = OrderStateMachine(current_state=order.status)
+
             result = state_machine.execute_transition(
                 trigger=trigger,
                 metadata=metadata,
@@ -205,7 +198,6 @@ class OrderService:
                     order_id=order_id,
                 )
 
-            # Tell order to apply the transition
             if result.history_entry:
                 order.apply_transition(result.to_state, result.history_entry)
 

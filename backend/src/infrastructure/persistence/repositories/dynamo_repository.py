@@ -25,14 +25,14 @@ logger = logging.getLogger(__name__)
 
 
 class DynamoDBOrderRepository(IOrderRepository):
-    """DynamoDB persistence with domain/persistence separation."""
+    """DynamoDB implementation of order repository."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._table = self._get_table()
 
     def _get_table(self) -> Table:
-        """Initialize DynamoDB table connection."""
+        """Initialize DynamoDB connection."""
         try:
             config: dict[str, Any] = {"region_name": self._settings.AWS_REGION}
 
@@ -64,7 +64,7 @@ class DynamoDBOrderRepository(IOrderRepository):
             ) from exc
 
     def _to_entity(self, order: OrderModel) -> OrderEntity:
-        """Domain → Persistence: Adds DynamoDB keys."""
+        """Convert domain to persistence entity."""
         return OrderEntity(
             pk=f"ORDER#{order.order_id}",
             sk="METADATA",
@@ -72,12 +72,12 @@ class DynamoDBOrderRepository(IOrderRepository):
         )
 
     def _to_domain(self, entity: OrderEntity) -> OrderModel:
-        """Persistence → Domain: Removes DynamoDB keys."""
+        """Convert persistence entity to domain."""
         data = entity.model_dump(exclude={"pk", "sk"})
         return OrderModel(**data)
 
     def create(self, order: OrderModel) -> OrderModel:
-        """Persist order."""
+        """Persist order to DynamoDB."""
         try:
             entity = self._to_entity(order)
             item = entity.model_dump(by_alias=True)
@@ -90,7 +90,7 @@ class DynamoDBOrderRepository(IOrderRepository):
             ) from exc
 
     def get_by_id(self, order_id: str) -> OrderModel:
-        """Retrieve order."""
+        """Retrieve order from DynamoDB."""
         try:
             response = self._table.get_item(
                 Key={"pk": f"ORDER#{order_id}", "sk": "METADATA"})
@@ -110,7 +110,7 @@ class DynamoDBOrderRepository(IOrderRepository):
             ) from exc
 
     def list(self, limit: int = 100) -> list[OrderModel]:
-        """List orders."""
+        """List all orders from DynamoDB."""
         try:
             response = self._table.scan(
                 Limit=limit,
@@ -127,7 +127,7 @@ class DynamoDBOrderRepository(IOrderRepository):
             ) from exc
 
     def update(self, order: OrderModel) -> OrderModel:
-        """Update order."""
+        """Update order in DynamoDB."""
         try:
             self.get_by_id(order.order_id)
 

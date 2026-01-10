@@ -1,8 +1,4 @@
-"""
-Order State Machine - Autonomous state transition management.
-
-Encapsulates all transition logic following "Tell, Don't Ask" principle.
-"""
+"""Order State Machine - Manages state transitions and business rules."""
 
 from datetime import UTC, datetime
 from typing import Any
@@ -15,9 +11,7 @@ from src.domain.value_objects.transition_result import TransitionResult
 
 
 class OrderStateMachine:
-    """
-    Autonomous state machine for order transitions.
-    """
+    """Manages order state transitions and validates business rules."""
 
     _transitions: list[dict[str, Any]] = [
         # Normal flow
@@ -122,16 +116,15 @@ class OrderStateMachine:
         actor: str = "system",
     ) -> TransitionResult:
         """
-        Execute state transition autonomously.
-        Validates, executes, and returns complete result.
+        Execute and validate state transition.
 
         Args:
             trigger: Event to apply
-            metadata: Optional metadata for history
-            actor: Who/what triggered the transition
+            metadata: Optional metadata
+            actor: Who triggered the action
 
         Returns:
-            TransitionResult with all necessary information
+            TransitionResult: Transition outcome
         """
         from_state = OrderStatus(self.state)
 
@@ -177,50 +170,37 @@ class OrderStateMachine:
 
     def can_transition(self, trigger: OrderTrigger) -> bool:
         """
-        Check if a transition is valid from the current state.
+        Check if transition is valid.
 
         Args:
-            trigger: The event trigger to check
+            trigger: Event to check
 
         Returns:
-            bool: True if the transition is allowed, False otherwise
+            bool: True if allowed
         """
         trigger_method = f"may_{trigger.value}"
         return getattr(self, trigger_method, lambda: False)()
 
     def transition(self, trigger: OrderTrigger) -> OrderStatus:
         """
-        Execute a state transition.
+        Execute state transition.
 
         Args:
-            trigger: The event trigger to execute
+            trigger: Event trigger
 
         Returns:
-            OrderStatus: The new state after transition
-
-        Raises:
-            AttributeError: If the trigger is not valid from current state
+            OrderStatus: New state
         """
         trigger_method = getattr(self, trigger.value)
         trigger_method()
         return OrderStatus(self.state)
 
     def get_current_state(self) -> OrderStatus:
-        """
-        Get the current state.
-
-        Returns:
-            OrderStatus: The current state enum
-        """
+        """Get current state."""
         return OrderStatus(self.state)
 
     def get_available_transitions(self) -> list[OrderTrigger]:
-        """
-        Get all available transitions from the current state.
-
-        Returns:
-            list[OrderTrigger]: List of valid triggers from current state
-        """
+        """Get valid triggers from current state."""
         available = []
         for trigger in OrderTrigger:
             if self.can_transition(trigger):
@@ -228,12 +208,7 @@ class OrderStateMachine:
         return available
 
     def get_available_states(self) -> list[str]:
-        """
-        Get all possible destination states from the current state.
-
-        Returns:
-            list[str]: List of state names that can be reached from current state
-        """
+        """Get possible destination states from current state."""
         available_states = []
         for transition in self._transitions:
             if transition["source"] == self.state:

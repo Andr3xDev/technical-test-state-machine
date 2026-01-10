@@ -1,9 +1,4 @@
-"""
-Order Repository Interface.
-
-Defines the contract for order persistence operations following
-the Repository Pattern and Dependency Inversion Principle.
-"""
+"""Order Repository Interface."""
 
 from abc import ABC, abstractmethod
 
@@ -11,70 +6,52 @@ from src.domain.entities.order import OrderModel
 
 
 class IOrderRepository(ABC):
-    """
-    Order Repository Interface.
-
-    Defines the contract that all order repository implementations must follow.
-    """
+    """Repository interface for order persistence."""
 
     @abstractmethod
     def create(self, order: OrderModel) -> OrderModel:
         """
-        Persist a new order.
+        Persist new order.
 
         Args:
-            order: Order domain model to persist
+            order: Order to persist
 
         Returns:
-            OrderModel: The persisted order
-
-        Raises:
-            RepositoryError: If persistence operation fails
+            Persisted order
         """
 
     @abstractmethod
     def get_by_id(self, order_id: str) -> OrderModel:
         """
-        Retrieve an order by its unique identifier.
+        Retrieve order by ID.
 
         Args:
-            order_id: Unique order identifier
+            order_id: Order identifier
 
         Returns:
-            OrderModel: The found order
-
-        Raises:
-            OrderNotFoundError: If order doesn't exist
-            RepositoryError: If retrieval operation fails
+            Found order
         """
 
     @abstractmethod
     def list(self, limit: int = 100) -> list[OrderModel]:
         """
-        List all orders from the repository.
+        List all orders.
 
         Args:
-            limit: Maximum number of orders to retrieve
+            limit: Maximum results
 
         Returns:
-            List of OrderModel instances
-
-        Raises:
-            RepositoryError: If list operation fails
+            List of orders
         """
 
     @abstractmethod
     def update(self, order: OrderModel) -> OrderModel:
         """
-        Update an existing order.
+        Update existing order.
 
         Args:
-            order: Order domain model with updated values
+            order: Updated order
 
         Returns:
-            OrderModel: The updated order
-
-        Raises:
-            OrderNotFoundError: If order doesn't exist
-            RepositoryError: If update operation fails
+            Updated order
         """
