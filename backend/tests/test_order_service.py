@@ -8,10 +8,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from src.api.schemas import OrderCreate, OrderFilters
 from src.domain import (
     InvalidTriggerError,
-    OrderCreate,
-    OrderFilters,
     OrderModel,
     OrderNotFoundError,
     OrderStatus,

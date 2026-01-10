@@ -1,4 +1,4 @@
-"""Filter DTOs for order queries."""
+"""Query schemas for order filtering and search."""
 
 from __future__ import annotations
 

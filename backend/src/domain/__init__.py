@@ -1,5 +1,6 @@
 """Domain layer - Business entities, rules, and contracts."""
 
+from src.domain.entities import OrderModel
 from src.domain.enums import OrderStatus, OrderTrigger
 from src.domain.exceptions import (
     InvalidTriggerError,
@@ -11,27 +12,14 @@ from src.domain.exceptions import (
     OrderValidationError,
     RepositoryError,
 )
-from src.domain.models import OrderHistoryEntry, OrderModel
-from src.domain.schemas import (
-    AvailableTransitionsResponse,
-    OrderCreate,
-    OrderEvent,
-    OrderFilters,
-    OrderResponse,
-    SortOrder,
-)
+from src.domain.value_objects import OrderHistoryEntry, TransitionResult
 
 __all__ = [
     "OrderStatus",
     "OrderTrigger",
     "OrderModel",
     "OrderHistoryEntry",
-    "OrderCreate",
-    "OrderEvent",
-    "OrderResponse",
-    "OrderFilters",
-    "SortOrder",
-    "AvailableTransitionsResponse",
+    "TransitionResult",
     "OrderException",
     "OrderNotFoundError",
     "OrderCreationError",

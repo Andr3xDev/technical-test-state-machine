@@ -1,4 +1,4 @@
-"""Input DTOs for order operations."""
+"""Request schemas for order operations."""
 
 from decimal import Decimal
 from typing import Any

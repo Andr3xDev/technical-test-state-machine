@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from mangum import Mangum
 
-from src.controllers import router as api_router
+from src.api.router import router as api_router
 from src.core import get_settings, register_exception_handlers
 
 settings = get_settings()

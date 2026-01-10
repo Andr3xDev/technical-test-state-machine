@@ -7,7 +7,7 @@ the Repository Pattern and Dependency Inversion Principle.
 
 from abc import ABC, abstractmethod
 
-from src.domain.models.order import OrderModel
+from src.domain.entities.order import OrderModel
 
 
 class IOrderRepository(ABC):

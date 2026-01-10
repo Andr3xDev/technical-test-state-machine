@@ -1,11 +1,11 @@
-"""Output DTOs for order API responses."""
+"""Response schemas for order API."""
 
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
 from src.domain.enums import OrderStatus, OrderTrigger
-from src.domain.models import OrderHistoryEntry
+from src.domain.value_objects import OrderHistoryEntry
 
 
 class OrderResponse(BaseModel):

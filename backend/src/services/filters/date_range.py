@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from src.domain.models.order import OrderModel
+from src.domain.entities.order import OrderModel
 from src.services.filters.base import OrderFilterStrategy
 
 

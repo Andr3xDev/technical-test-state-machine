@@ -9,7 +9,8 @@ from typing import Annotated
 from fastapi import Depends
 
 from src.core.config import get_settings
-from src.repositories import DynamoDBOrderRepository, IOrderRepository
+from src.infrastructure.persistence import IOrderRepository
+from src.infrastructure.persistence.repositories import DynamoDBOrderRepository
 from src.services import OrderService
 
 

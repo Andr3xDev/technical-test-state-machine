@@ -9,14 +9,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, Path, status
 
-from src.core import get_order_service
-from src.domain import (
+from src.api.schemas import (
     AvailableTransitionsResponse,
     OrderCreate,
     OrderEvent,
     OrderFilters,
     OrderResponse,
 )
+from src.core import get_order_service
 from src.services import OrderService
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
