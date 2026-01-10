@@ -13,9 +13,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from src.api.middleware import register_exception_handlers
 from src.api.router import router
 from src.core import get_order_service
-from src.api.middleware import register_exception_handlers
 from src.domain import (
     OrderHistoryEntry,
     OrderModel,
