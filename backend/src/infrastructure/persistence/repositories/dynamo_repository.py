@@ -10,12 +10,13 @@ from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 from src.core.config import Settings
+from src.domain.entities.order import OrderModel
 from src.domain.exceptions.order_exceptions import (
     OrderNotFoundError,
     RepositoryError,
 )
-from src.domain.models.order import OrderModel
-from src.repositories.order_repository import IOrderRepository
+from src.infrastructure.persistence import IOrderRepository
+from src.infrastructure.persistence.repositories.order_entity import OrderEntity
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb.service_resource import Table
@@ -24,14 +25,14 @@ logger = logging.getLogger(__name__)
 
 
 class DynamoDBOrderRepository(IOrderRepository):
-    """DynamoDB implementation of order persistence."""
+    """DynamoDB implementation of order repository."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._table = self._get_table()
 
     def _get_table(self) -> Table:
-        """Initialize DynamoDB table connection."""
+        """Initialize DynamoDB connection."""
         try:
             config: dict[str, Any] = {"region_name": self._settings.AWS_REGION}
 
@@ -62,9 +63,24 @@ class DynamoDBOrderRepository(IOrderRepository):
                 reason=f"DynamoDB error: {error_code}",
             ) from exc
 
+    def _to_entity(self, order: OrderModel) -> OrderEntity:
+        """Convert domain to persistence entity."""
+        return OrderEntity(
+            pk=f"ORDER#{order.order_id}",
+            sk="METADATA",
+            **order.model_dump(),
+        )
+
+    def _to_domain(self, entity: OrderEntity) -> OrderModel:
+        """Convert persistence entity to domain."""
+        data = entity.model_dump(exclude={"pk", "sk"})
+        return OrderModel(**data)
+
     def create(self, order: OrderModel) -> OrderModel:
+        """Persist order to DynamoDB."""
         try:
-            item = order.model_dump(by_alias=True)
+            entity = self._to_entity(order)
+            item = entity.model_dump(by_alias=True)
             self._table.put_item(Item=item)
             return order
         except ClientError as exc:
@@ -74,15 +90,16 @@ class DynamoDBOrderRepository(IOrderRepository):
             ) from exc
 
     def get_by_id(self, order_id: str) -> OrderModel:
+        """Retrieve order from DynamoDB."""
         try:
             response = self._table.get_item(
-                Key={"pk": f"ORDER#{order_id}", "sk": "METADATA"}
-            )
+                Key={"pk": f"ORDER#{order_id}", "sk": "METADATA"})
 
             if "Item" not in response:
                 raise OrderNotFoundError(order_id)
 
-            return OrderModel(**response["Item"])
+            entity = OrderEntity(**response["Item"])
+            return self._to_domain(entity)
 
         except OrderNotFoundError:
             raise
@@ -93,21 +110,15 @@ class DynamoDBOrderRepository(IOrderRepository):
             ) from exc
 
     def list(self, limit: int = 100) -> list[OrderModel]:
-        """
-        List all orders from DynamoDB.
-
-        Args:
-            limit: Maximum number of items to retrieve
-
-        Returns:
-            List of OrderModel instances
-        """
+        """List all orders from DynamoDB."""
         try:
             response = self._table.scan(
                 Limit=limit,
                 FilterExpression=Key("sk").eq("METADATA"),
             )
-            return [OrderModel(**item) for item in response.get("Items", [])]
+            entities = [OrderEntity(**item)
+                        for item in response.get("Items", [])]
+            return [self._to_domain(entity) for entity in entities]
 
         except ClientError as exc:
             raise RepositoryError(
@@ -116,13 +127,12 @@ class DynamoDBOrderRepository(IOrderRepository):
             ) from exc
 
     def update(self, order: OrderModel) -> OrderModel:
-        """Update an existing order in DynamoDB."""
+        """Update order in DynamoDB."""
         try:
-            # First verify the order exists
             self.get_by_id(order.order_id)
 
-            # Update the order
-            item = order.model_dump(by_alias=True)
+            entity = self._to_entity(order)
+            item = entity.model_dump(by_alias=True)
             self._table.put_item(Item=item)
             return order
 

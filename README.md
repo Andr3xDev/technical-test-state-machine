@@ -185,7 +185,7 @@ TABLE_NAME=orders
 
 3. Start the application:
 ```bash
-docker-compose up
+docker compose up
 ```
 
 The application will be available at:
@@ -213,6 +213,41 @@ curl -X POST http://localhost:8000/api/orders \
 
 ## Deployment
 
+### Prerequisites
+
+Before deploying, ensure you have the following installed and configured:
+
+#### AWS SAM CLI Installation
+
+AWS SAM (Serverless Application Model) CLI is required for backend deployment.
+
+**Linux/Dev Container:**
+```bash
+curl -L https://github.com/aws/aws-sam-cli/releases/latest/download/aws-sam-cli-linux-x86_64.zip -o sam-cli.zip
+unzip -q sam-cli.zip -d sam-installation
+sudo ./sam-installation/install
+rm -rf sam-cli.zip sam-installation
+```
+
+Verify installation:
+```bash
+sam --version
+```
+
+#### AWS Credentials Configuration
+
+Configure your AWS credentials using the AWS CLI:
+
+```bash
+aws configure
+```
+
+You will be prompted to enter:
+- **AWS Access Key ID**: Your AWS access key
+- **AWS Secret Access Key**: Your AWS secret key
+- **Default region name**: Your preferred AWS region
+- **Default output format**: Preferred format
+
 ### Backend Deployment
 
 The backend uses AWS SAM for infrastructure provisioning and deployment.
@@ -223,15 +258,19 @@ cd backend
 ```
 
 This automated script will:
+- Check and create S3 bucket for deployment artifacts if it doesn't exist
+- Install Python dependencies using Poetry
+- Generate `requirements.txt` from Poetry lockfile
 - Build the Lambda function package
 - Create/update DynamoDB table
 - Deploy API Gateway with proper routes
 - Configure IAM roles and permissions
 - Set up environment variables and configurations
+- Display the API endpoint URL
 
 ### Frontend Deployment
 
-The frontend is deployed to AWS S3 with CloudFront CDN for global distribution.
+The frontend is deployed to AWS S3 as a static website.
 
 ```bash
 cd frontend

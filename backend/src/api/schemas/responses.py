@@ -1,15 +1,30 @@
-"""Output DTOs for order API responses."""
+"""Response schemas for order API."""
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.domain.enums import OrderStatus, OrderTrigger
-from src.domain.models import OrderHistoryEntry
+from src.domain.value_objects import OrderHistoryEntry
 
 
 class OrderResponse(BaseModel):
     """Order API response schema."""
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "example": {
+                "order_id": "550e8400-e29b-41d4-a716-446655440000",
+                "status": "Pending",
+                "amount": "199.99",
+                "product_ids": ["PROD-001", "PROD-002"],
+                "created_at": "2025-08-06T14:30:00Z",
+                "updated_at": "2025-08-06T14:30:00Z",
+                "history": []
+            }
+        }
+    )
 
     order_id: str = Field(..., description="Unique order identifier")
     status: OrderStatus = Field(..., description="Current order status")
@@ -22,13 +37,19 @@ class OrderResponse(BaseModel):
         description="State transition history"
     )
 
-    class Config:
-        """Pydantic model configuration."""
-        from_attributes = True
-
 
 class AvailableTransitionsResponse(BaseModel):
     """Response with available state transitions for an order."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "order_id": "550e8400-e29b-41d4-a716-446655440000",
+                "current_status": "Pending",
+                "available_triggers": ["verify_biometric", "no_verification", "cancel_order"]
+            }
+        }
+    )
 
     order_id: str = Field(..., description="Order identifier")
     current_status: OrderStatus = Field(...,

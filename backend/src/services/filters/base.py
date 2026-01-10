@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from src.domain.models.order import OrderModel
+from src.domain.entities.order import OrderModel
 
 
 class OrderFilterStrategy(ABC):

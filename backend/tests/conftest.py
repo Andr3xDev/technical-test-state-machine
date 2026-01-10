@@ -13,16 +13,16 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from src.controllers.router import router
+from src.api.middleware import register_exception_handlers
+from src.api.router import router
 from src.core import get_order_service
-from src.core.error_handler import register_exception_handlers
 from src.domain import (
     OrderHistoryEntry,
     OrderModel,
     OrderStatus,
     OrderTrigger,
 )
-from src.repositories import IOrderRepository
+from src.infrastructure.persistence import IOrderRepository
 from src.services import OrderService
 
 # ========== Mock Repository ==========
