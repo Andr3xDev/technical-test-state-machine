@@ -120,9 +120,15 @@ class OrderService:
         self, orders: list[OrderModel], filters: OrderFilters
     ) -> list[OrderModel]:
         """Apply filter strategies to orders."""
-        strategies = []
+        from src.services.filters.base import OrderFilterStrategy
 
-        strategies.append(StatusFilter(filters.status))
+        strategies: list[OrderFilterStrategy] = []
+
+        if filters.order_id_contains:
+            strategies.append(OrderIdFilter(filters.order_id_contains))
+
+        if filters.status:
+            strategies.append(StatusFilter(filters.status))
 
         if filters.date_from or filters.date_to:
             settings = get_settings()
