@@ -1,6 +1,8 @@
 """Order Service - Business logic for order management."""
 from __future__ import annotations
 
+from zoneinfo import ZoneInfo
+
 from src.api.schemas import (
     AvailableTransitionsResponse,
     OrderCreate,
@@ -8,6 +10,7 @@ from src.api.schemas import (
     OrderResponse,
     SortOrder,
 )
+from src.core.config import get_settings
 from src.domain import (
     InvalidTriggerError,
     OrderCreationError,
@@ -17,6 +20,7 @@ from src.domain import (
     OrderUpdateError,
 )
 from src.infrastructure.persistence import IOrderRepository
+from src.services.filters import DateRangeFilter, OrderIdFilter, StatusFilter
 from src.utils import OrderStateMachine
 
 
@@ -116,22 +120,9 @@ class OrderService:
         self, orders: list[OrderModel], filters: OrderFilters
     ) -> list[OrderModel]:
         """Apply filter strategies to orders."""
-        from zoneinfo import ZoneInfo
-
-        from src.core.config import get_settings
-        from src.services.filters import (
-            DateRangeFilter,
-            OrderIdFilter,
-            StatusFilter,
-        )
-
         strategies = []
 
-        if filters.order_id_contains:
-            strategies.append(OrderIdFilter(filters.order_id_contains))
-
-        if filters.status:
-            strategies.append(StatusFilter(filters.status))
+        strategies.append(StatusFilter(filters.status))
 
         if filters.date_from or filters.date_to:
             settings = get_settings()
