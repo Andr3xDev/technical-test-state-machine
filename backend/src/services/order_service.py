@@ -26,14 +26,14 @@ from src.utils import OrderStateMachine
 
 
 class OrderService:
-    """Service layer for order operations following single responsibility principle"""
+    """Service layer for order operations"""
 
     def __init__(self, repository: IOrderRepository) -> None:
         """
         Initialize the order service with repository dependency injection
 
         Args:
-            repository: Order repository instance (injected dependency)
+            repository: Order repository instance
         """
         self.repository = repository
 
@@ -72,7 +72,7 @@ class OrderService:
             OrderResponse: Order information
 
         Raises:
-            OrderNotFoundError: If order not found (raised by repository)
+            OrderNotFoundError: If order not found
         """
         order = self.repository.get_by_id(order_id)
         return OrderResponse.model_validate(order)
