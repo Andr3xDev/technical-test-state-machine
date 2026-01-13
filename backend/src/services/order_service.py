@@ -1,4 +1,5 @@
 """Order Service - Business logic for order management."""
+
 from __future__ import annotations
 
 from zoneinfo import ZoneInfo
@@ -50,7 +51,6 @@ class OrderService:
             OrderCreationError: If order creation fails
         """
         try:
-            # Tell model to create itself
             order = OrderModel.create_new(
                 amount=order_data.amount,
                 product_ids=order_data.product_ids,
@@ -77,7 +77,9 @@ class OrderService:
         order = self.repository.get_by_id(order_id)
         return OrderResponse.model_validate(order)
 
-    def get_all_orders(self, filters: OrderFilters | None = None) -> list[OrderResponse]:
+    def get_all_orders(
+        self, filters: OrderFilters | None = None
+    ) -> list[OrderResponse]:
         """
         Retrieve orders with optional filtering, sorting, and pagination.
         This method applies filters and sorting to the complete dataset before
@@ -99,17 +101,16 @@ class OrderService:
         if filters is None:
             filters = OrderFilters()
 
-        # Retrieve ALL orders from repository (no limit at DB level)
+        # Retrieve ALL orders from repository
         orders = self.repository.list()
 
         # Apply business logic filters
         filtered_orders = self._apply_filters(orders, filters)
 
         # Apply sorting
-        sorted_orders = self._apply_sorting(
-            filtered_orders, filters.sort_by_date)
+        sorted_orders = self._apply_sorting(filtered_orders, filters.sort_by_date)
 
-        # Apply pagination (offset and limit) AFTER filtering and sorting
+        # Apply pagination after filtering and sorting
         start = filters.offset
         end = start + filters.limit
         paginated_orders = sorted_orders[start:end]
