@@ -19,6 +19,8 @@ from src.domain import (
     OrderNotFoundError,
     OrderTrigger,
     OrderUpdateError,
+    RuleConfiguration,
+    RuleEngine,
 )
 from src.infrastructure.persistence import IOrderRepository
 from src.services.filters import DateRangeFilter, OrderIdFilter, StatusFilter
@@ -28,18 +30,33 @@ from src.utils import StateMachineFactory
 class OrderService:
     """Service layer for order operations"""
 
-    def __init__(self, repository: IOrderRepository) -> None:
+    def __init__(
+        self,
+        repository: IOrderRepository,
+        calculation_engine: RuleEngine | None = None,
+        action_engine: RuleEngine | None = None,
+    ) -> None:
         """
-        Initialize the order service with repository dependency injection
+        Initialize the order service with repository and rule engines.
 
         Args:
             repository: Order repository instance
+            calculation_engine: Engine for calculation rules (taxes, amounts, etc.)
+            action_engine: Engine for action rules (tickets, notifications, etc.)
         """
         self.repository = repository
+        self.calculation_engine = calculation_engine or RuleEngine(
+            RuleConfiguration.get_calculation_rules()
+        )
+        self.action_engine = action_engine or RuleEngine(
+            RuleConfiguration.get_action_rules()
+        )
 
     def create_order(self, order_data: OrderCreate) -> OrderResponse:
         """
         Create a new order.
+
+        Executes calculation rules before saving.
 
         Args:
             order_data: Order creation data
@@ -59,7 +76,15 @@ class OrderService:
                 taxes=order_data.taxes,
             )
 
+            # Execute calculation rules BEFORE saving
+            self.calculation_engine.run(order)
+
+            # Save order with calculated values
             created_order = self.repository.create(order)
+
+            # Execute action rules AFTER saving
+            self.action_engine.run(created_order)
+
             return OrderResponse.model_validate(created_order)
         except Exception as e:
             raise OrderCreationError(str(e)) from e
@@ -169,6 +194,8 @@ class OrderService:
         """
         Update order status via state machine transition.
 
+        Executes calculation rules before saving and action rules after saving.
+
         Args:
             order_id: Order to update
             trigger: Event to apply
@@ -203,7 +230,15 @@ class OrderService:
             if result.history_entry:
                 order.apply_transition(result.to_state, result.history_entry)
 
+            # Execute calculation rules BEFORE saving
+            self.calculation_engine.run(order)
+
+            # Save order with updated calculations
             updated_order = self.repository.update(order)
+
+            # Execute action rules AFTER saving
+            self.action_engine.run(updated_order)
+
             return OrderResponse.model_validate(updated_order)
 
         except (InvalidTriggerError, OrderNotFoundError):
