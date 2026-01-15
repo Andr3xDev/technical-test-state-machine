@@ -54,6 +54,9 @@ class OrderService:
             order = OrderModel.create_new(
                 amount=order_data.amount,
                 product_ids=order_data.product_ids,
+                origin_country=order_data.origin_country,
+                destination_country=order_data.destination_country,
+                taxes=order_data.taxes,
             )
 
             created_order = self.repository.create(order)
@@ -108,7 +111,8 @@ class OrderService:
         filtered_orders = self._apply_filters(orders, filters)
 
         # Apply sorting
-        sorted_orders = self._apply_sorting(filtered_orders, filters.sort_by_date)
+        sorted_orders = self._apply_sorting(
+            filtered_orders, filters.sort_by_date)
 
         # Apply pagination after filtering and sorting
         start = filters.offset

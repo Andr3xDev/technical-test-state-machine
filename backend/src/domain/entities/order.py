@@ -21,6 +21,9 @@ class OrderModel(BaseModel):
     status: OrderStatus = Field(..., description="Current state")
     amount: Decimal = Field(..., gt=0, description="Total value")
     product_ids: list[str] = Field(..., description="Product SKUs")
+    origin_country: str = Field(..., description="Country of origin")
+    destination_country: str = Field(..., description="Destination country")
+    taxes: int = Field(..., ge=0, description="Tax percentage as integer")
     created_at: str = Field(..., description="Creation timestamp (ISO 8601)")
     updated_at: str = Field(...,
                             description="Last update timestamp (ISO 8601)")
@@ -29,13 +32,23 @@ class OrderModel(BaseModel):
     )
 
     @classmethod
-    def create_new(cls: type["Self"], amount: Decimal, product_ids: list[str]) -> "Self":
+    def create_new(
+        cls: type["Self"],
+        amount: Decimal,
+        product_ids: list[str],
+        origin_country: str,
+        destination_country: str,
+        taxes: int,
+    ) -> "Self":
         """
         Create new order with defaults.
 
         Args:
             amount: Order total
             product_ids: Product SKUs
+            origin_country: Country of origin
+            destination_country: Destination country
+            taxes: Tax percentage as integer
 
         Returns:
             New OrderModel
@@ -46,6 +59,9 @@ class OrderModel(BaseModel):
             status=OrderStatus.PENDING,
             amount=amount,
             product_ids=product_ids,
+            origin_country=origin_country,
+            destination_country=destination_country,
+            taxes=taxes,
             created_at=timestamp,
             updated_at=timestamp,
             history=[],

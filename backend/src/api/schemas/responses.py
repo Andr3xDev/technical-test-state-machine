@@ -19,6 +19,9 @@ class OrderResponse(BaseModel):
                 "status": "Pending",
                 "amount": "199.99",
                 "product_ids": ["PROD-001", "PROD-002"],
+                "origin_country": "USA",
+                "destination_country": "MEX",
+                "taxes": 16,
                 "created_at": "2025-08-06T14:30:00Z",
                 "updated_at": "2025-08-06T14:30:00Z",
                 "history": []
@@ -30,6 +33,9 @@ class OrderResponse(BaseModel):
     status: OrderStatus = Field(..., description="Current order status")
     amount: Decimal = Field(..., description="Order total amount in USD")
     product_ids: list[str] = Field(..., description="List of product IDs")
+    origin_country: str = Field(..., description="Country of origin")
+    destination_country: str = Field(..., description="Destination country")
+    taxes: int = Field(..., description="Tax percentage as integer")
     created_at: str = Field(..., description="Creation date (ISO 8601)")
     updated_at: str = Field(..., description="Last update date (ISO 8601)")
     history: list[OrderHistoryEntry] = Field(

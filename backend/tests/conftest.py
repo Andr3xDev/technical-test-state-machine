@@ -54,6 +54,9 @@ def sample_order_data() -> dict[str, Any]:
     return {
         "amount": 99.99,
         "product_ids": ["prod-001", "prod-002"],
+        "origin_country": "USA",
+        "destination_country": "MEX",
+        "taxes": 16,
     }
 
 
@@ -74,6 +77,9 @@ def sample_order_model() -> OrderModel:
         order_id=order_id,
         amount=Decimal("99.99"),
         product_ids=["prod-001", "prod-002"],
+        origin_country="USA",
+        destination_country="MEX",
+        taxes=16,
         status=OrderStatus.PENDING,
         created_at=timestamp,
         updated_at=timestamp,
@@ -107,6 +113,9 @@ def sample_order_with_history() -> OrderModel:
         order_id=order_id,
         amount=Decimal("150.00"),
         product_ids=["prod-003"],
+        origin_country="USA",
+        destination_country="CAN",
+        taxes=10,
         status=OrderStatus.PENDING_PAYMENT,
         created_at=base_time.isoformat(),
         updated_at=base_time.isoformat(),
@@ -143,6 +152,9 @@ def multiple_orders() -> list[OrderModel]:
             order_id=order_id,
             amount=Decimal(str(100.0 + i * 10)),
             product_ids=[f"prod-{i+1:03d}"],
+            origin_country="USA",
+            destination_country="MEX",
+            taxes=16,
             status=status,
             created_at=created_at,
             updated_at=created_at,
