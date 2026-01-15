@@ -1,8 +1,10 @@
 """Order Repository Interface."""
 
 from abc import ABC, abstractmethod
+from datetime import date
 
 from src.domain.entities.order import OrderModel
+from src.domain.enums import OrderStatus
 
 
 class IOrderRepository(ABC):
@@ -33,15 +35,26 @@ class IOrderRepository(ABC):
         """
 
     @abstractmethod
-    def list(self, limit: int = 100) -> list[OrderModel]:
+    def list(
+        self,
+        limit: int = 100,
+        status: OrderStatus | None = None,
+        order_id_contains: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+    ) -> list[OrderModel]:
         """
-        List all orders.
+        List orders with optional filters applied at database level.
 
         Args:
-            limit: Maximum results
+            limit: Maximum results to return
+            status: Filter by order status
+            order_id_contains: Filter by partial order ID match
+            date_from: Filter orders from this date (inclusive)
+            date_to: Filter orders until this date (inclusive)
 
         Returns:
-            List of orders
+            List of filtered orders
         """
 
     @abstractmethod

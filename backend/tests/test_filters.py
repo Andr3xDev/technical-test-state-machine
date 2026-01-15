@@ -27,6 +27,9 @@ def sample_orders() -> list[OrderModel]:
             order_id="order-001",
             amount=Decimal("100.0"),
             product_ids=["prod-1"],
+            origin_country="USA",
+            destination_country="MEX",
+            taxes=16,
             status=OrderStatus.PENDING,
             created_at="2025-12-01T10:00:00+00:00",
             updated_at="2025-12-01T10:00:00+00:00",
@@ -38,6 +41,9 @@ def sample_orders() -> list[OrderModel]:
             order_id="order-002",
             amount=Decimal("200.0"),
             product_ids=["prod-2"],
+            origin_country="USA",
+            destination_country="CAN",
+            taxes=10,
             status=OrderStatus.CONFIRMED,
             created_at="2025-12-05T14:30:00+00:00",
             updated_at="2025-12-05T14:30:00+00:00",
@@ -49,6 +55,9 @@ def sample_orders() -> list[OrderModel]:
             order_id="order-003",
             amount=Decimal("150.0"),
             product_ids=["prod-3"],
+            origin_country="USA",
+            destination_country="MEX",
+            taxes=16,
             status=OrderStatus.PENDING,
             created_at="2025-12-10T08:15:00+00:00",
             updated_at="2025-12-10T08:15:00+00:00",
@@ -60,6 +69,9 @@ def sample_orders() -> list[OrderModel]:
             order_id="special-order-004",
             amount=Decimal("300.0"),
             product_ids=["prod-4"],
+            origin_country="USA",
+            destination_country="JPN",
+            taxes=8,
             status=OrderStatus.SHIPPED,
             created_at="2025-12-15T16:45:00+00:00",
             updated_at="2025-12-15T16:45:00+00:00",
@@ -137,20 +149,22 @@ class TestDateRangeFilter:
 
     def test_filter_with_timezone_conversion(self) -> None:
         """Should correctly handle timezone conversion for filtering."""
-        # Arrange: Create order at 11 PM UTC (which is next day in some timezones)
+        # Arrange
         utc_order = OrderModel(
             pk="ORDER#test",
             sk="METADATA",
             order_id="test",
             amount=Decimal("100.0"),
             product_ids=["prod"],
+            origin_country="USA",
+            destination_country="JPN",
+            taxes=8,
             status=OrderStatus.PENDING,
-            created_at="2025-12-01T23:00:00+00:00",  # 11 PM UTC
+            created_at="2025-12-01T23:00:00+00:00",
             updated_at="2025-12-01T23:00:00+00:00",
             history=[],
         )
 
-        # Filter for Dec 2nd in Tokyo timezone (UTC+9)
         tokyo_tz = ZoneInfo("Asia/Tokyo")
         filter_strategy = DateRangeFilter(
             date_from=date(2025, 12, 2),
@@ -161,5 +175,5 @@ class TestDateRangeFilter:
         # Act
         result = filter_strategy.apply([utc_order])
 
-        # Assert: 11 PM UTC = 8 AM next day in Tokyo
+        # Assert
         assert len(result) == 1

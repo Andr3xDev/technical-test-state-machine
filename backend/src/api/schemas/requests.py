@@ -15,7 +15,9 @@ class OrderCreate(BaseModel):
         json_schema_extra={
             "example": {
                 "product_ids": ["PROD-001", "PROD-002"],
-                "amount": "199.99"
+                "amount": "199.99",
+                "origin_country": "USA",
+                "destination_country": "MEX"
             }
         }
     )
@@ -29,6 +31,21 @@ class OrderCreate(BaseModel):
         ...,
         gt=0,
         description="Order total amount in USD"
+    )
+    origin_country: str = Field(
+        ...,
+        min_length=1,
+        description="Country of origin"
+    )
+    destination_country: str = Field(
+        ...,
+        min_length=1,
+        description="Destination country"
+    )
+    taxes: int = Field(
+        default=0,
+        ge=0,
+        description="Tax amount (calculated automatically by business rules)"
     )
 
 

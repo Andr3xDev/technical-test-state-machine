@@ -14,6 +14,11 @@ class OrderStatus(str, Enum):
     REFUNDED = "Refunded"
     CANCELLED = "Cancelled"
 
+    # International shipping states
+    CUSTOMS_PENDING = "CustomsPending"
+    CUSTOMS_CLEARED = "CustomsCleared"
+    IN_TRANSIT_INTERNATIONAL = "InTransitInternational"
+
 
 class OrderTrigger(str, Enum):
     # Normal flow
@@ -35,3 +40,13 @@ class OrderTrigger(str, Enum):
     PAYMENT_FAILED = "payment_failed"             # PendingPayment -> Cancelled
     DELIVERY_ISSUE = "delivery_issue"             # Shipped -> OnHold
     CANCEL_ORDER = "cancel_order"                 # * -> Cancelled
+
+    # International shipping
+    SUBMIT_CUSTOMS = "submit_customs"             # Processing -> CustomsPending
+    # CustomsPending -> CustomsCleared
+    CUSTOMS_APPROVED = "customs_approved"
+    CUSTOMS_REJECTED = "customs_rejected"         # CustomsPending -> OnHold
+    # CustomsCleared -> InTransitInternational
+    DISPATCH_INTERNATIONAL = "dispatch_international"
+    # InTransitInternational -> Shipped
+    ARRIVE_DESTINATION = "arrive_destination"
