@@ -19,7 +19,7 @@ class TestRulesInOrderCreation:
     """Test rules execution during order creation."""
 
     def test_calculation_rules_apply_on_create(self) -> None:
-        """Should apply calculation rules when creating an order."""
+        """Should apply creation rules when creating an order."""
         # Arrange
         mock_repo = MagicMock(spec=IOrderRepository)
 
@@ -33,13 +33,14 @@ class TestRulesInOrderCreation:
 
         mock_repo.create.side_effect = capture_create
 
-        # Create service with actual calculation rules
-        calculation_engine = RuleEngine(
-            RuleConfiguration.get_calculation_rules())
+        # Create service with actual CREATION rules (not calculation)
+        creation_engine = RuleEngine(RuleConfiguration.get_creation_rules())
+        calculation_engine = RuleEngine([])
         action_engine = RuleEngine([])
 
         service = OrderService(
             repository=mock_repo,
+            creation_engine=creation_engine,
             calculation_engine=calculation_engine,
             action_engine=action_engine,
         )
@@ -74,12 +75,13 @@ class TestRulesInOrderCreation:
         mock_repo.create.side_effect = capture_create
 
         # Create service with both engines
-        calculation_engine = RuleEngine(
-            RuleConfiguration.get_calculation_rules())
+        creation_engine = RuleEngine(RuleConfiguration.get_creation_rules())
+        calculation_engine = RuleEngine([])
         action_engine = RuleEngine(RuleConfiguration.get_action_rules())
 
         service = OrderService(
             repository=mock_repo,
+            creation_engine=creation_engine,
             calculation_engine=calculation_engine,
             action_engine=action_engine,
         )
@@ -104,8 +106,8 @@ class TestRulesIntegrationInService:
     """Test rules integration with order service."""
 
     def test_calculation_rules_execute_before_save(self) -> None:
-        """Should execute calculation rules before saving order."""
-        # Arrange - Create order that triggers tariff rule
+        """Should NOT re-apply creation rules when updating order status."""
+        # Arrange - Create order that already has tariff applied
         order = OrderModel(
             pk="ORDER#test-001",
             sk="METADATA",
@@ -114,7 +116,7 @@ class TestRulesIntegrationInService:
             product_ids=["prod-1"],
             origin_country="USA",
             destination_country="COL",
-            taxes=10,
+            taxes=Decimal("50.00"),  # Already has 20% tariff from creation
             status=OrderStatus.PENDING,
             created_at="2025-01-01T00:00:00Z",
             updated_at="2025-01-01T00:00:00Z",
@@ -125,26 +127,28 @@ class TestRulesIntegrationInService:
         mock_repo.get_by_id.return_value = order
         mock_repo.update.return_value = order
 
-        # Create service with actual calculation rules
+        # Create service with EMPTY calculation rules (tariff moved to creation)
+        creation_engine = RuleEngine([])  # Not used in updates
         calculation_engine = RuleEngine(
             RuleConfiguration.get_calculation_rules())
         action_engine = RuleEngine([])  # No action rules for this test
 
         service = OrderService(
             repository=mock_repo,
+            creation_engine=creation_engine,
             calculation_engine=calculation_engine,
             action_engine=action_engine,
         )
 
-        # Act - Transition to pending payment (should trigger tariff calculation)
+        # Act - Transition to pending payment (should NOT re-apply tariff)
         service.update_order_status(
             order_id="test-001",
             trigger=OrderTrigger.NO_VERIFICATION,
         )
 
-        # Assert - Tariff should be applied before save was called
+        # Assert - Tariff should NOT be re-applied (taxes stays at 50.00)
         saved_order = mock_repo.update.call_args[0][0]
-        assert saved_order.taxes == 30  # 10 + 20% tariff
+        assert saved_order.taxes == Decimal("50.00")  # Still 50, not 60
 
     def test_action_rules_execute_after_save(self, capsys: object) -> None:
         """Should execute action rules after saving order."""
@@ -169,11 +173,13 @@ class TestRulesIntegrationInService:
         mock_repo.update.return_value = order
 
         # Create service with actual action rules
+        creation_engine = RuleEngine([])  # Not used in updates
         calculation_engine = RuleEngine([])  # No calculation rules
         action_engine = RuleEngine(RuleConfiguration.get_action_rules())
 
         service = OrderService(
             repository=mock_repo,
+            creation_engine=creation_engine,
             calculation_engine=calculation_engine,
             action_engine=action_engine,
         )
@@ -200,7 +206,7 @@ class TestRulesIntegrationInService:
             product_ids=["prod-1"],
             origin_country="USA",
             destination_country="COL",
-            taxes=10,
+            taxes=Decimal("500.00"),  # Already has 20% tariff from creation
             status=OrderStatus.PENDING,
             created_at="2025-01-01T00:00:00Z",
             updated_at="2025-01-01T00:00:00Z",
@@ -221,24 +227,26 @@ class TestRulesIntegrationInService:
         mock_repo.update.side_effect = capture_save_state
 
         # Create service with both rule engines
+        creation_engine = RuleEngine([])  # Not used in updates
         calculation_engine = RuleEngine(
             RuleConfiguration.get_calculation_rules())
         action_engine = RuleEngine(RuleConfiguration.get_action_rules())
 
         service = OrderService(
             repository=mock_repo,
+            creation_engine=creation_engine,
             calculation_engine=calculation_engine,
             action_engine=action_engine,
         )
 
-        # Act - Cancel order (triggers tariff calculation, then ticket creation)
+        # Act - Cancel order (should NOT re-apply tariff, but should create ticket)
         service.update_order_status(
             order_id="test-003",
             trigger=OrderTrigger.CANCEL_ORDER,
         )
 
-        # Assert - Tariff was applied before save
-        assert saved_order_state["taxes"] == 30  # 10 + 20%
+        # Assert - Tariff was NOT re-applied (stays at 500.00)
+        assert saved_order_state["taxes"] == Decimal("500.00")
         assert saved_order_state["status"] == OrderStatus.CANCELLED
 
         # Assert - Ticket was printed to console after save
@@ -257,7 +265,7 @@ class TestRulesIntegrationInService:
             product_ids=["prod-1"],
             origin_country="USA",
             destination_country="COL",
-            taxes=10,
+            taxes=Decimal("50.00"),  # Already has 20% tariff from creation
             status=OrderStatus.PENDING,
             created_at="2025-01-01T00:00:00Z",
             updated_at="2025-01-01T00:00:00Z",
@@ -277,6 +285,6 @@ class TestRulesIntegrationInService:
             trigger=OrderTrigger.NO_VERIFICATION,
         )
 
-        # Assert - Default calculation rules should have been applied
+        # Assert - Default calculation rules are EMPTY (tariff NOT re-applied)
         saved_order = mock_repo.update.call_args[0][0]
-        assert saved_order.taxes == 30  # Tariff was applied
+        assert saved_order.taxes == Decimal("50.00")  # Still 50, not 60

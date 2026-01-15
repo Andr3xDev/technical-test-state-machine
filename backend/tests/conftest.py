@@ -181,11 +181,13 @@ def order_service(mock_repository: MagicMock) -> OrderService:
         OrderService: Service ready for testing
     """
     # Create empty rule engines for testing to avoid side effects
+    empty_creation_engine = RuleEngine([])
     empty_calculation_engine = RuleEngine([])
     empty_action_engine = RuleEngine([])
 
     return OrderService(
         repository=mock_repository,
+        creation_engine=empty_creation_engine,
         calculation_engine=empty_calculation_engine,
         action_engine=empty_action_engine,
     )

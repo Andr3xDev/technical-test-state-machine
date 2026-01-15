@@ -29,6 +29,7 @@ class OrderService:
     def __init__(
         self,
         repository: IOrderRepository,
+        creation_engine: RuleEngine | None = None,
         calculation_engine: RuleEngine | None = None,
         action_engine: RuleEngine | None = None,
     ) -> None:
@@ -37,10 +38,14 @@ class OrderService:
 
         Args:
             repository: Order repository instance
-            calculation_engine: Engine for calculation rules (taxes, amounts, etc.)
+            creation_engine: Engine for one-time creation rules (taxes, etc.)
+            calculation_engine: Engine for calculation rules on updates
             action_engine: Engine for action rules (tickets, notifications, etc.)
         """
         self.repository = repository
+        self.creation_engine = creation_engine or RuleEngine(
+            RuleConfiguration.get_creation_rules()
+        )
         self.calculation_engine = calculation_engine or RuleEngine(
             RuleConfiguration.get_calculation_rules()
         )
@@ -52,7 +57,7 @@ class OrderService:
         """
         Create a new order.
 
-        Executes calculation rules before saving.
+        Executes creation rules (one-time calculations) before saving.
 
         Args:
             order_data: Order creation data
@@ -72,8 +77,8 @@ class OrderService:
                 taxes=order_data.taxes,
             )
 
-            # Execute calculation rules BEFORE saving
-            self.calculation_engine.run(order)
+            # Execute CREATION rules BEFORE saving (one-time only)
+            self.creation_engine.run(order)
 
             # Save order with calculated values
             created_order = self.repository.create(order)
@@ -160,7 +165,8 @@ class OrderService:
         """
         Update order status via state machine transition.
 
-        Executes calculation rules before saving and action rules after saving.
+        Executes calculation rules (if any) before saving and action rules after.
+        Note: Creation rules (like tariff) are NOT re-applied here.
 
         Args:
             order_id: Order to update
@@ -196,7 +202,8 @@ class OrderService:
             if result.history_entry:
                 order.apply_transition(result.to_state, result.history_entry)
 
-            # Execute calculation rules BEFORE saving
+            # Execute calculation rules BEFORE saving (if any)
+            # Note: tariff rule is NOT here - only runs on creation
             self.calculation_engine.run(order)
 
             # Save order with updated calculations
