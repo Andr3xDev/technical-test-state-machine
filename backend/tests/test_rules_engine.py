@@ -2,8 +2,6 @@
 
 from decimal import Decimal
 
-import pytest
-
 from src.domain.entities.order import OrderModel
 from src.domain.enums import OrderStatus
 from src.domain.rules import (
@@ -275,7 +273,7 @@ class TestHighValueCancellationTicketRule:
         rule = HighValueCancellationTicketRule()
         assert rule.matches(order) is False
 
-    def test_execute_adds_ticket_info_to_history(self, capsys) -> None:
+    def test_execute_adds_ticket_info_to_history(self, capsys: object) -> None:
         """Should print support ticket info to console."""
         order = OrderModel(
             pk="ORDER#123",
@@ -305,7 +303,7 @@ class TestHighValueCancellationTicketRule:
 class TestRulesIntegration:
     """Integration tests for rules engine with actual rules."""
 
-    def test_engine_applies_multiple_rules(self, capsys) -> None:
+    def test_engine_applies_multiple_rules(self, capsys: object) -> None:
         """Should apply all matching rules to an order."""
         # Create order that matches both rules
         history_entry = OrderHistoryEntry(

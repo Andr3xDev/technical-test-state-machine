@@ -1,7 +1,6 @@
 """Rules engine for executing business rules."""
 
-from typing import Any
-
+from src.domain.entities.order import OrderModel
 from src.domain.rules.base_rule import BaseRule
 
 
@@ -40,7 +39,7 @@ class RuleEngine:
         """
         self._rules.extend(rules)
 
-    def run(self, context: Any) -> list[str]:
+    def run(self, context: OrderModel) -> list[str]:
         """
         Execute all matching rules against the given context.
 

@@ -2,8 +2,6 @@
 
 from decimal import Decimal
 
-import pytest
-
 from src.domain.entities.order import OrderModel
 from src.domain.enums import OrderStatus
 from src.utils import (

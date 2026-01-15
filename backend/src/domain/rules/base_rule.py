@@ -1,7 +1,8 @@
 """Base rule interface for business rules engine."""
 
 from abc import ABC, abstractmethod
-from typing import Any
+
+from src.domain.entities.order import OrderModel
 
 
 class BaseRule(ABC):
@@ -13,7 +14,7 @@ class BaseRule(ABC):
     """
 
     @abstractmethod
-    def matches(self, context: Any) -> bool:
+    def matches(self, context: OrderModel) -> bool:
         """
         Determine if this rule applies to the given context.
 
@@ -26,13 +27,13 @@ class BaseRule(ABC):
         pass
 
     @abstractmethod
-    def execute(self, context: Any) -> None:
+    def execute(self, context: OrderModel) -> None:
         """
         Execute the rule's action on the given context.
 
         This method should only be called if matches() returns True.
 
         Args:
-            context: The context to act upon
+            context: The context to modify (typically an OrderModel)
         """
         pass

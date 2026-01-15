@@ -1,6 +1,5 @@
 """Tests for International Order State Machine."""
 
-import pytest
 
 from src.domain.enums import OrderStatus, OrderTrigger
 from src.utils import InternationalOrderStateMachine

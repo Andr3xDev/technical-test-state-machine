@@ -3,11 +3,8 @@
 from decimal import Decimal
 from unittest.mock import MagicMock
 
-import pytest
-
 from src.api.schemas import OrderCreate
 from src.domain import (
-    OrderHistoryEntry,
     OrderModel,
     OrderStatus,
     OrderTrigger,
@@ -26,10 +23,10 @@ class TestRulesInOrderCreation:
         # Arrange
         mock_repo = MagicMock(spec=IOrderRepository)
 
-        # Track the order state when save is called
-        saved_order = None
+        # Track what was saved
+        saved_order: OrderModel | None = None
 
-        def capture_create(order):
+        def capture_create(order: OrderModel) -> OrderModel:
             nonlocal saved_order
             saved_order = order
             return order
@@ -67,9 +64,9 @@ class TestRulesInOrderCreation:
         # Arrange
         mock_repo = MagicMock(spec=IOrderRepository)
 
-        created_order = None
+        created_order: OrderModel | None = None
 
-        def capture_create(order):
+        def capture_create(order: OrderModel) -> OrderModel:
             nonlocal created_order
             created_order = order
             return order
@@ -149,18 +146,9 @@ class TestRulesIntegrationInService:
         saved_order = mock_repo.update.call_args[0][0]
         assert saved_order.taxes == 30  # 10 + 20% tariff
 
-    def test_action_rules_execute_after_save(self, capsys) -> None:
+    def test_action_rules_execute_after_save(self, capsys: object) -> None:
         """Should execute action rules after saving order."""
         # Arrange - Create order that triggers ticket creation rule
-        history_entry = OrderHistoryEntry(
-            trigger="cancel_order",
-            from_state="Pending",
-            to_state="Cancelled",
-            metadata={},
-            actor="admin",
-            timestamp="2025-01-01T00:00:00Z",
-        )
-
         order = OrderModel(
             pk="ORDER#test-002",
             sk="METADATA",
@@ -191,7 +179,7 @@ class TestRulesIntegrationInService:
         )
 
         # Act - Cancel high-value order (should create ticket after save)
-        result = service.update_order_status(
+        service.update_order_status(
             order_id="test-002",
             trigger=OrderTrigger.CANCEL_ORDER,
         )
@@ -201,7 +189,7 @@ class TestRulesIntegrationInService:
         assert "Support Ticket Created" in captured.out
         assert "Order #test-002" in captured.out
 
-    def test_both_rule_groups_execute_in_correct_order(self, capsys) -> None:
+    def test_both_rule_groups_execute_in_correct_order(self, capsys: object) -> None:
         """Should execute calculation rules before save and actions after."""
         # Arrange - Create international order that will be cancelled
         order = OrderModel(
@@ -223,9 +211,9 @@ class TestRulesIntegrationInService:
         mock_repo.get_by_id.return_value = order
 
         # Track the order state when save is called
-        saved_order_state = {}
+        saved_order_state: dict[str, object] = {}
 
-        def capture_save_state(order):
+        def capture_save_state(order: OrderModel) -> OrderModel:
             saved_order_state["taxes"] = order.taxes
             saved_order_state["status"] = order.status
             return order
@@ -244,7 +232,7 @@ class TestRulesIntegrationInService:
         )
 
         # Act - Cancel order (triggers tariff calculation, then ticket creation)
-        result = service.update_order_status(
+        service.update_order_status(
             order_id="test-003",
             trigger=OrderTrigger.CANCEL_ORDER,
         )
