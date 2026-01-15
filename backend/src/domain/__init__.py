@@ -12,6 +12,13 @@ from src.domain.exceptions import (
     OrderValidationError,
     RepositoryError,
 )
+from src.domain.rules import (
+    BaseRule,
+    HighValueCancellationTicketRule,
+    InternationalTariffRule,
+    RuleConfiguration,
+    RuleEngine,
+)
 from src.domain.value_objects import OrderHistoryEntry, TransitionResult
 
 __all__ = [
@@ -28,4 +35,9 @@ __all__ = [
     "OrderStateTransitionError",
     "InvalidTriggerError",
     "RepositoryError",
+    "BaseRule",
+    "RuleEngine",
+    "RuleConfiguration",
+    "InternationalTariffRule",
+    "HighValueCancellationTicketRule",
 ]
