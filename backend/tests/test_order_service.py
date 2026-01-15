@@ -130,8 +130,10 @@ class TestGetAllOrders:
         multiple_orders: list[OrderModel],
     ) -> None:
         """Should filter orders by status."""
-        # Arrange
-        mock_repository.list.return_value = multiple_orders
+        # Arrange - Mock should return only filtered orders
+        pending_orders = [
+            o for o in multiple_orders if o.status == OrderStatus.PENDING]
+        mock_repository.list.return_value = pending_orders
         filters = OrderFilters(status=OrderStatus.PENDING)
 
         # Act
@@ -140,6 +142,10 @@ class TestGetAllOrders:
         # Assert
         assert len(result) == 1
         assert result[0].status == OrderStatus.PENDING
+        # Verify repository was called with status filter
+        mock_repository.list.assert_called_once()
+        call_kwargs = mock_repository.list.call_args.kwargs
+        assert call_kwargs['status'] == OrderStatus.PENDING
 
 
 class TestUpdateOrderStatus:

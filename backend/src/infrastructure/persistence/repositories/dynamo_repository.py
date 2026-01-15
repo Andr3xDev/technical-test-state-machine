@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import logging
+from datetime import date
 from typing import TYPE_CHECKING, Any
 
 import boto3
-from boto3.dynamodb.conditions import Key
+from boto3.dynamodb.conditions import Attr, Key
 from botocore.exceptions import ClientError
 
 from src.core.config import Settings
 from src.domain.entities.order import OrderModel
+from src.domain.enums import OrderStatus
 from src.domain.exceptions.order_exceptions import (
     OrderNotFoundError,
     RepositoryError,
@@ -109,16 +111,59 @@ class DynamoDBOrderRepository(IOrderRepository):
                 reason=exc.response["Error"]["Code"],
             ) from exc
 
-    def list(self, limit: int = 100) -> list[OrderModel]:
-        """List all orders from DynamoDB."""
+    def list(
+        self,
+        limit: int = 100,
+        status: OrderStatus | None = None,
+        order_id_contains: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+    ) -> list[OrderModel]:
+        """
+        List orders with filters applied at DynamoDB level.
+
+        Uses FilterExpression to reduce data transfer and memory usage.
+        Note: Still uses scan (not query), but filters are applied by DynamoDB
+        before returning results, which is more efficient than filtering in Python.
+        """
         try:
+            # Base filter: only get METADATA records
+            filter_expr = Key("sk").eq("METADATA")
+
+            # Add status filter if provided
+            if status:
+                filter_expr &= Attr("status").eq(status.value)
+
+            # Add order_id partial match filter if provided
+            if order_id_contains:
+                filter_expr &= Attr("order_id").contains(order_id_contains)
+
+            # Add date range filters if provided
+            # Note: DynamoDB doesn't have date type, so we compare ISO strings
+            if date_from:
+                # ISO format: "2026-01-15T10:30:00Z" >= "2026-01-15"
+                filter_expr &= Attr("created_at").gte(date_from.isoformat())
+
+            if date_to:
+                # Add one day to make it inclusive (until end of day)
+                # "2026-01-15T10:30:00Z" < "2026-01-16"
+                from datetime import timedelta
+                next_day = date_to + timedelta(days=1)
+                filter_expr &= Attr("created_at").lt(next_day.isoformat())
+
+            # Perform scan with filters
+            # DynamoDB will filter BEFORE sending data over network
             response = self._table.scan(
-                Limit=limit,
-                FilterExpression=Key("sk").eq("METADATA"),
+                Limit=limit * 3,  # Scan more to account for filtered items
+                FilterExpression=filter_expr,
             )
+
             entities = [OrderEntity(**item)
                         for item in response.get("Items", [])]
-            return [self._to_domain(entity) for entity in entities]
+            results = [self._to_domain(entity) for entity in entities]
+
+            # Apply final limit after DynamoDB filtering
+            return results[:limit]
 
         except ClientError as exc:
             raise RepositoryError(

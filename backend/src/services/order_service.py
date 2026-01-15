@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from zoneinfo import ZoneInfo
-
 from src.api.schemas import (
     AvailableTransitionsResponse,
     OrderCreate,
@@ -11,7 +9,6 @@ from src.api.schemas import (
     OrderResponse,
     SortOrder,
 )
-from src.core.config import get_settings
 from src.domain import (
     InvalidTriggerError,
     OrderCreationError,
@@ -23,7 +20,6 @@ from src.domain import (
     RuleEngine,
 )
 from src.infrastructure.persistence import IOrderRepository
-from src.services.filters import DateRangeFilter, OrderIdFilter, StatusFilter
 from src.utils import StateMachineFactory
 
 
@@ -110,8 +106,6 @@ class OrderService:
     ) -> list[OrderResponse]:
         """
         Retrieve orders with optional filtering, sorting, and pagination.
-        This method applies filters and sorting to the complete dataset before
-        applying pagination. This ensures consistent results across pages.
 
         Args:
             filters: Optional filter criteria including:
@@ -129,53 +123,25 @@ class OrderService:
         if filters is None:
             filters = OrderFilters()
 
-        # Retrieve ALL orders from repository
-        orders = self.repository.list()
-
-        # Apply business logic filters
-        filtered_orders = self._apply_filters(orders, filters)
+        # Pass filters to repository
+        orders = self.repository.list(
+            limit=filters.limit + filters.offset,  # Get enough for pagination
+            status=filters.status,
+            order_id_contains=filters.order_id_contains,
+            date_from=filters.get_date_from(),
+            date_to=filters.get_date_to(),
+        )
 
         # Apply sorting
         sorted_orders = self._apply_sorting(
-            filtered_orders, filters.sort_by_date)
+            orders, filters.sort_by_date)
 
-        # Apply pagination after filtering and sorting
+        # Apply pagination offset
         start = filters.offset
         end = start + filters.limit
         paginated_orders = sorted_orders[start:end]
 
         return [OrderResponse.model_validate(order) for order in paginated_orders]
-
-    def _apply_filters(
-        self, orders: list[OrderModel], filters: OrderFilters
-    ) -> list[OrderModel]:
-        """Apply filter strategies to orders."""
-        from src.services.filters.base import OrderFilterStrategy
-
-        strategies: list[OrderFilterStrategy] = []
-
-        if filters.order_id_contains:
-            strategies.append(OrderIdFilter(filters.order_id_contains))
-
-        if filters.status:
-            strategies.append(StatusFilter(filters.status))
-
-        if filters.date_from or filters.date_to:
-            settings = get_settings()
-            timezone = ZoneInfo(settings.TIMEZONE)
-            strategies.append(
-                DateRangeFilter(
-                    date_from=filters.get_date_from(),
-                    date_to=filters.get_date_to(),
-                    timezone=timezone,
-                )
-            )
-
-        filtered = orders
-        for strategy in strategies:
-            filtered = strategy.apply(filtered)
-
-        return filtered
 
     def _apply_sorting(
         self, orders: list[OrderModel], sort_order: SortOrder

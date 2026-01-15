@@ -122,8 +122,10 @@ class TestGetAllOrdersEndpoint:
         multiple_orders: list[OrderModel],
     ) -> None:
         """Should filter orders by status query parameter."""
-        # Arrange
-        mock_repository.list.return_value = multiple_orders
+        # Arrange - Mock returns only orders with Pending status
+        pending_orders = [
+            o for o in multiple_orders if o.status == OrderStatus.PENDING]
+        mock_repository.list.return_value = pending_orders
 
         # Act
         response = test_client.get("/orders?status=Pending")
@@ -141,8 +143,9 @@ class TestGetAllOrdersEndpoint:
         multiple_orders: list[OrderModel],
     ) -> None:
         """Should filter orders by ID search query parameter."""
-        # Arrange
-        mock_repository.list.return_value = multiple_orders
+        # Arrange - Mock returns only orders containing "001" in ID
+        filtered_orders = [o for o in multiple_orders if "001" in o.order_id]
+        mock_repository.list.return_value = filtered_orders
 
         # Act
         response = test_client.get("/orders?order_id_contains=001")
