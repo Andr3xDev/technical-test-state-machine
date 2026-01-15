@@ -13,6 +13,7 @@ from src.domain.value_objects.transition_result import TransitionResult
 class OrderStateMachine:
     """Manages order state transitions and validates business rules."""
 
+    # Class-level transitions can be overridden by subclasses
     _transitions: list[dict[str, Any]] = [
         # Normal flow
         {
@@ -103,11 +104,19 @@ class OrderStateMachine:
         self.state = current_state.value
         self._machine = Machine(
             model=self,
-            states=[status.value for status in OrderStatus],
-            transitions=self._transitions,
+            states=self._get_states(),
+            transitions=self._get_transitions(),
             initial=current_state.value,
             auto_transitions=False,
         )
+
+    def _get_states(self) -> list[str]:
+        """Get all valid states for this machine. Can be overridden by subclasses."""
+        return [status.value for status in OrderStatus]
+
+    def _get_transitions(self) -> list[dict[str, Any]]:
+        """Get transitions for this machine. Can be overridden by subclasses."""
+        return self._transitions
 
     def execute_transition(
         self,
@@ -210,7 +219,7 @@ class OrderStateMachine:
     def get_available_states(self) -> list[str]:
         """Get possible destination states from current state."""
         available_states = []
-        for transition in self._transitions:
+        for transition in self._get_transitions():
             if transition["source"] == self.state:
                 dest = transition["dest"]
                 if dest not in available_states:

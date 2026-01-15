@@ -22,7 +22,7 @@ from src.domain import (
 )
 from src.infrastructure.persistence import IOrderRepository
 from src.services.filters import DateRangeFilter, OrderIdFilter, StatusFilter
-from src.utils import OrderStateMachine
+from src.utils import StateMachineFactory
 
 
 class OrderService:
@@ -185,7 +185,7 @@ class OrderService:
         """
         try:
             order = self.repository.get_by_id(order_id)
-            state_machine = OrderStateMachine(current_state=order.status)
+            state_machine = StateMachineFactory.create(order)
 
             result = state_machine.execute_transition(
                 trigger=trigger,
@@ -225,7 +225,7 @@ class OrderService:
             OrderNotFoundError: If order not found
         """
         order = self.repository.get_by_id(order_id)
-        state_machine = OrderStateMachine(current_state=order.status)
+        state_machine = StateMachineFactory.create(order)
         available_triggers = state_machine.get_available_transitions()
 
         return AvailableTransitionsResponse(
