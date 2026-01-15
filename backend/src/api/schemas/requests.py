@@ -17,8 +17,7 @@ class OrderCreate(BaseModel):
                 "product_ids": ["PROD-001", "PROD-002"],
                 "amount": "199.99",
                 "origin_country": "USA",
-                "destination_country": "MEX",
-                "taxes": 16
+                "destination_country": "MEX"
             }
         }
     )
@@ -44,9 +43,9 @@ class OrderCreate(BaseModel):
         description="Destination country"
     )
     taxes: int = Field(
-        ...,
+        default=0,
         ge=0,
-        description="Tax percentage as integer"
+        description="Tax amount (calculated automatically by business rules)"
     )
 
 
