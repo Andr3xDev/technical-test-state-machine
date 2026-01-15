@@ -21,6 +21,7 @@ from src.domain import (
     OrderModel,
     OrderStatus,
     OrderTrigger,
+    RuleEngine,
 )
 from src.infrastructure.persistence import IOrderRepository
 from src.services import OrderService
@@ -179,7 +180,15 @@ def order_service(mock_repository: MagicMock) -> OrderService:
     Returns:
         OrderService: Service ready for testing
     """
-    return OrderService(repository=mock_repository)
+    # Create empty rule engines for testing to avoid side effects
+    empty_calculation_engine = RuleEngine([])
+    empty_action_engine = RuleEngine([])
+
+    return OrderService(
+        repository=mock_repository,
+        calculation_engine=empty_calculation_engine,
+        action_engine=empty_action_engine,
+    )
 
 
 # ========== FastAPI Test Client ==========
